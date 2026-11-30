@@ -426,6 +426,14 @@ def main():
     args = p.parse_args()
     if args.threads < 1 or args.hmm_threads < 1:
         p.error("--threads and --hmm_threads must be positive")
+    reference_catalog = None
+    reference_config = getattr(args, "_dev_reference_catalog", None)
+    if reference_config is not None:
+        from efesto._reference_workflow import load_catalog
+        try:
+            reference_catalog = load_catalog(reference_config)
+        except (OSError, ValueError, TypeError, KeyError) as error:
+            p.error(str(error))
     dev_catalog = None
     dev_library = getattr(args, "_dev_fegenie_hmms", None)
     if dev_library is not None:
@@ -490,6 +498,17 @@ def main():
     if not faa_files:
         sys.exit(f"[ERROR] No .{faa_ext} in {faa_dir}")
     print(f"[INFO] {len(faa_files)} genome/bin FAA files")
+    reference_evidence = None
+    if reference_catalog is not None:
+        from efesto._reference_workflow import run_reference_workflow
+        print("[INFO] Development reference search and genomic context…")
+        try:
+            reference_evidence = run_reference_workflow(
+                reference_catalog, faa_files=faa_files, gff_dir=gff_dir_path,
+                out_dir=out_dir, threads=args.threads)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as error:
+            sys.exit(f"[ERROR] Development reference evidence failed: {error}")
+        print(f"[INFO] Separate development evidence → {reference_evidence}")
 
     gene_map = read_map(str(Path(args.hmm_dir) / "efesto-map.txt"))
     if not gene_map:
@@ -533,7 +552,6 @@ def main():
     }
     cat_hmms = defaultdict(list)
     h2c      = {}
-    n_skipped = 0
     if dev_catalog is not None:
         cat_hmms = dev_catalog[0]
         h2c = {stem: category for category, hmms in cat_hmms.items()
@@ -543,12 +561,9 @@ def main():
             if entry.is_dir() and not entry.name.startswith((".", "_")):
                 for hf in sorted(entry.glob("*.hmm")):
                     if hf.stem in deprecated_stems:
-                        n_skipped += 1
                         continue
                     cat_hmms[canonical_category(entry.name)].append((hf.stem, hf))
                     h2c[hf.stem] = canonical_category(entry.name)
-    if n_skipped:
-        print(f"[INFO] Skipped {n_skipped} deprecated HMMs (registry)")
     if not cat_hmms:
         sys.exit(f"[ERROR] No HMM dirs in {args.hmm_dir}")
     cat_hmms  = filter_categories(cat_hmms, args.annotate)
@@ -910,6 +925,18 @@ def main():
     finally:
         decision_log.close()
 
+    if reference_evidence is not None:
+        from efesto._reference_comparison import write_comparison
+        try:
+            comparison_path = write_comparison(
+                reference_evidence, decisions_path=out_dir / "Efesto-filter-decisions.tsv",
+                faa_files=faa_files, cat_hmms=cat_hmms, cutoffs=cutoffs,
+                tblout_dir=tblout_dir, max_evalue=args.max_evalue,
+                zero_cutoff_min_bitscore=args.zero_cutoff_min_bitscore)
+        except (OSError, ValueError, KeyError, TypeError) as error:
+            sys.exit(f"[ERROR] Development evidence comparison failed: {error}")
+        print(f"[INFO] Separate reference/HMM comparison → {comparison_path}")
+
     print("[INFO] Writing Efesto-heatmap-data.csv…")
     write_heatmap(str(out_dir / "Efesto-heatmap-data.csv"),
                   final_rows, all_genomes, norm_dict)
@@ -1157,6 +1184,8 @@ def main():
         lf.write(
             f"UniOP         : "
             f"{'yes (' + str(len(genome_operon_map)) + ' genomes)' if genome_operon_map else 'no/failed'}\n")
+        if reference_evidence is not None:
+            lf.write(f"Dev references: {reference_evidence} (separate evidence)\n")
         lf.write("\nHits per category:\n")
         for cat, n in sorted(cc2.items()):
             lf.write(f"  {n:5d}  {cat}\n")

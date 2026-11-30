@@ -16,6 +16,8 @@ from efesto.categories import canonical_category
 
 def add_dev_arguments(parser):
     """The caller registers these only with EFESTO_DEV_MODE=1."""
+    parser.add_argument("--dev-reference-catalog", dest="_dev_reference_catalog",
+                        type=Path, help=argparse.SUPPRESS)
     parser.add_argument("--dev-fegenie-hmms", dest="_dev_fegenie_hmms",
                         type=Path, help=argparse.SUPPRESS)
 

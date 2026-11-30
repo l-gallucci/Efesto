@@ -5,11 +5,10 @@
 """
 benchmark_fegenie.py — head-to-head benchmark of Efesto vs FeGenie.
 
-Measures three things the paper needs:
-  1. Speed / peak RAM   (wall-clock + maxRSS per tool)
-  2. Accuracy           (precision / recall / F1 per category vs benchmark/truth.tsv)
-  3. MtrA/MtoA cross-hits (the sharp claim: FeGenie mis-calls Mtr on Mto genomes
-                           and vice-versa; Efesto resolves by calibrated cutoff)
+The legacy genome-marker table provides diagnostic summaries, not independently
+adjudicated per-protein accuracy. Use evaluate_reference_panel.py for reviewed
+sequence/target labels. Timing comparisons and tool agreement answer separate
+questions from biological validation.
 
 Two comparison modes (see benchmark/README.md):
 
@@ -260,7 +259,8 @@ def prf(c):
     tp, fp, fn = c["TP"], c["FP"], c["FN"]
     p = tp / (tp + fp) if (tp + fp) else float("nan")
     r = tp / (tp + fn) if (tp + fn) else float("nan")
-    f = 2 * p * r / (p + r) if (p and r and p == p and r == r) else float("nan")
+    denominator = 2 * tp + fp + fn
+    f = 2 * tp / denominator if denominator else float("nan")
     return p, r, f
 
 
@@ -384,6 +384,7 @@ def main():
                     print(f"[WARN] fegenie rc={m['rc']} — see {out}/log-fegenie-acc.txt")
                 fg_hits = parse_fegenie(fg_out)
 
+        print("[WARN] Legacy genome-marker scoring is diagnostic; it is not independent protein-level accuracy.", file=sys.stderr)
         truth = load_truth(args.truth)
         pc, det, cross = score(ef_hits, truth)
         ef_agg = write_accuracy(out, "efesto", pc, det, cross)
