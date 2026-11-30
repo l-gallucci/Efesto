@@ -1,19 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 Efesto contributors.
 
-"""
-Efesto  —  HMM-based annotation of iron cycling and metal resistance genes
-===================================================================================
-Built on FeGenie (Garber et al. 2020). See README for full documentation.
-
-New in this version (metagenome support):
-  7.  Integrated Prodigal  --fna_dir triggers internal ORF prediction
-  8.  Contig length filter  --min_contig_len
-  9.  Relaxed operon thresholds  --relaxed_operons
-  10. Coverage-per-million normalisation  --norm_coverage
-  11. Contig column in all outputs
-  12. Long-format tidy output  Efesto-results-long.tsv
-"""
+"""Command-line annotation of metal-related genes using multiple HMM collections."""
 
 import argparse
 import datetime
@@ -44,12 +32,9 @@ from efesto.operon import (_DEFAULT_OPERON_RULES,
                                     filter_cluster_fegenie, filter_cluster_json,
                                     load_operon_rules, second_pass)
 from efesto.bgc import parse_antismash_gff
-from efesto.baktfold import (_parse_foldseek_results,
-                                     run_foldseek)
 from efesto.eggnog import (_parse_eggnog_annotations, confirm_hit, run_eggnog,
                                     write_flagged_faa)
 from efesto.evidence import OUTPUT_SCHEMA, context_evidence, hit_evidence, rule_version
-from efesto.topology import _parse_phobius_output, run_phobius
 from efesto.uniop import (
     _uniop_context, build_prodigal_bakta_map, run_uniop, write_operon_structure)
 from efesto.writers import (
@@ -67,8 +52,7 @@ def _groupby_genome(rows):
     return by_genome.items()
 
 
-def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
-               phobius_path: str = "phobius.pl", foldseek_path: str = "foldseek") -> None:
+def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py") -> None:
     import importlib
     import subprocess
 
@@ -82,20 +66,19 @@ def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
     print(f"{'─' * 60}\n")
 
     # ── Required Python packages ───────────────────────────────────────────────
-    print("Python packages:")
-    for pkg in ("pyrodigal", "pyrodigal_gv", "numpy"):
+    print("Gene-calling packages (optional for protein inputs):")
+    for pkg in ("pyrodigal", "pyrodigal_gv"):
         try:
             m = importlib.import_module(pkg)
             ver = getattr(m, "__version__", "?")
             print(f"{OK}{pkg}  {ver}")
             pass_count += 1
         except ImportError:
-            print(f"{FAIL}{pkg}  — not found  (conda install {pkg.replace('_', '-')})")
-            fail_count += 1
+            print(f"{WARN}{pkg}  — not found  (needed for nucleotide inputs)")
 
     # ── Required external tools ────────────────────────────────────────────────
     print("\nExternal tools (required):")
-    for tool, flag in [("hmmsearch", "--version"), ("hmmbuild", "--version")]:
+    for tool, flag in [("hmmsearch", "-h")]:
         path = shutil.which(tool)
         if path:
             try:
@@ -122,7 +105,7 @@ def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
         except Exception:
             print(f"{OK}samtools  →  {samtools}")
     else:
-        print(f"{WARN}samtools  — not found  (needed for --bam / --depth only)")
+        print(f"{WARN}samtools  — not found  (needed for --bam / --bams only)")
 
     rscript = shutil.which("Rscript")
     if rscript:
@@ -134,7 +117,7 @@ def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
         except Exception:
             print(f"{OK}Rscript  →  {rscript}")
     else:
-        print(f"{WARN}Rscript  — not found  (needed for scripts/plot_heatmap.R only)")
+        print(f"{WARN}Rscript  — not found  (needed for efesto plot)")
 
     # ── UniOP (manual install — no conda/pip package) ─────────────────────────
     print("\nUniOP (manual install required — no conda/pip release):")
@@ -167,41 +150,6 @@ def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
                "  # tens of GB, one-time")
         print( "        Then: efesto --run_eggnog --eggnog_db_dir /path/to/eggnog_db")
 
-    # ── Phobius (optional — topology/motif tier, runs on every hit) ──────────
-    print("\nPhobius (optional — manual install, no conda/pip release):")
-    phobius_found = shutil.which(phobius_path) or (Path(phobius_path).exists()
-                                                    and not Path(phobius_path).is_dir())
-    if phobius_found:
-        print(f"{OK}Phobius  →  {phobius_path}")
-        pass_count += 1
-    else:
-        print(f"{WARN}Phobius  — not found at '{phobius_path}'")
-        print( "        Only needed for --topology_check. Registry stems with "
-               "no expected_topology/expected_heme_c set are unaffected either way.")
-        print( "        Install: http://phobius.sbc.su.se/instructions.html")
-        print( "        Then use: efesto --topology_check --phobius_path /path/to/phobius.pl")
-
-    # ── Foldseek (optional — optional structural comparisons, conda install) ──
-    print("\nFoldseek (optional — conda install -c bioconda -c conda-forge foldseek):")
-    foldseek_found = shutil.which(foldseek_path) or (Path(foldseek_path).exists()
-                                                      and not Path(foldseek_path).is_dir())
-    if foldseek_found:
-        print(f"{OK}Foldseek  →  {foldseek_path}")
-        pass_count += 1
-    else:
-        print(f"{WARN}Foldseek  — not found at '{foldseek_path}'")
-        print( "        Only needed for --run_struct_confirmation, scoped to the same "
-               "small needs_confirmation-flagged subset as --run_eggnog.")
-        print( "        Foldseek translates AA sequences to 3Di internally via ProstT5 "
-               "(no separate torch/transformers dependency needed):")
-        print( "        conda install -c bioconda -c conda-forge foldseek")
-        print( "        foldseek databases ProstT5 /path/to/prostt5_weights tmp  "
-               "  # one-time weights download")
-        print( "        Also requires a small curated reference-structure DB "
-               "(--foldseek_db_dir) — see docs/evidence.md, Scope of optional observations.")
-        print( "        Then: efesto --run_struct_confirmation "
-               "--foldseek_db_dir /path/to/db --prostt5_weights /path/to/prostt5_weights")
-
     # ── HMM library ───────────────────────────────────────────────────────────
     print("\nHMM library:")
     _bundled = bundled_hmm_library()
@@ -226,20 +174,21 @@ def _check_env(uniop_path: str = "uniop", eggnog_path: str = "emapper.py",
 
 
 def main():
+    if len(sys.argv) > 1 and sys.argv[1] == "plot":
+        from efesto.plotting import main as plot_main
+        return plot_main(sys.argv[2:])
+
     if len(sys.argv) > 1 and sys.argv[1] == "checkenv":
         uniop = next((sys.argv[i + 1] for i, a in enumerate(sys.argv)
                       if a == "--uniop_path" and i + 1 < len(sys.argv)), "uniop")
         eggnog = next((sys.argv[i + 1] for i, a in enumerate(sys.argv)
                        if a == "--eggnog_path" and i + 1 < len(sys.argv)), "emapper.py")
-        phobius = next((sys.argv[i + 1] for i, a in enumerate(sys.argv)
-                        if a == "--phobius_path" and i + 1 < len(sys.argv)), "phobius.pl")
-        foldseek = next((sys.argv[i + 1] for i, a in enumerate(sys.argv)
-                         if a == "--foldseek_path" and i + 1 < len(sys.argv)), "foldseek")
-        _check_env(uniop, eggnog, phobius, foldseek)
+        _check_env(uniop, eggnog)
 
     p = argparse.ArgumentParser(
         prog="efesto",
-        description="Profile HMM annotation of metal cycling, acquisition and resistance genes",
+        description="Profile HMM annotation of metal-related genes",
+        epilog="Other commands: efesto plot --help; efesto checkenv",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     ig = p.add_mutually_exclusive_group(required=True)
     ig.add_argument("--faa_dir", help="Directory of protein .faa files (matching GFF recommended)")
@@ -249,18 +198,10 @@ def main():
     p.add_argument("--faa_ext", default="faa")
     p.add_argument("--fna_ext", default="fna")
     p.add_argument("--meta", action="store_true",
-                   help="Pyrodigal metagenomic mode (pre-trained models). "
-                        "RECOMMENDED for MAGs and fragmented assemblies. "
-                        "For complete/near-complete genomes, omit this flag. "
-                        "Ref: Tang Li et al. 2022, Briefings in Bioinformatics.")
+                   help="Use metagenomic gene calling for MAGs and fragmented assemblies")
     p.add_argument("--gene_caller", default="pyrodigal-gv",
                    choices=["pyrodigal-gv", "pyrodigal"],
-                   help="Gene prediction tool (default: pyrodigal-gv). "
-                        "pyrodigal-gv: bacterial + viral models, best for mixed "
-                        "or viral datasets. "
-                        "pyrodigal: bacterial/archaeal models with "
-                        "Prodigal-compatible output. "
-                        "Both require the respective Python package to be installed.")
+                   help="Gene caller for nucleotide assemblies")
     p.add_argument("--gff_dir", help="Matching CDS GFF files for base-pair clustering")
     p.add_argument("--hmm_dir", default=None,
                    help="HMM library directory "
@@ -291,16 +232,9 @@ def main():
     p.add_argument("--all_results", action="store_true",
                    help="Report best HMM hits per ORF without operon-context filtering")
     p.add_argument("--catalog_mode", action="store_true",
-                   help="Gene catalog mode: treat each ORF as its own singleton "
-                        "cluster instead of inferring neighbors from header/index "
-                        "adjacency (a deduplicated catalog's numbering reflects "
-                        "catalog bookkeeping, not genomic position). This bypasses "
-                        "co-occurrence count rules (FLEET >=5, siderophore >=2/3, "
-                        "iron_transport >=2) and Mtr/Mto co-occurrence "
-                        "disambiguation as a side effect — hits keep their "
-                        "per-HMM default category. Bitscore cutoffs and Cyc2 still "
-                        "apply per-ORF. Use when input is a deduplicated gene "
-                        "catalog where genomic context is unavailable.")
+                   help="Treat proteins as independent singletons without genomic-context "
+                        "count rules or Mtr/Mto disambiguation. Search thresholds and "
+                        "per-protein sequence checks still apply.")
     p.add_argument("--threads", type=int, default=4)
     p.add_argument("--hmm_threads", type=int, default=1)
     p.add_argument("--zero_cutoff_min_bitscore", type=float, default=30.0,
@@ -335,73 +269,20 @@ def main():
                    help="Path to UniOP executable (default: 'uniop', assumed in PATH)")
     # ── eggNOG-mapper tier-2 confirmation (needs_confirmation-flagged hits only) ──
     p.add_argument("--eggnog_annotations",
-                   help="Path to an existing eggNOG-mapper *.emapper.annotations "
-                        "file (e.g. one you already generated as part of a broader "
-                        "annotation workflow). Used to confirm/contradict hits on "
-                        "narrow-margin models flagged needs_confirmation in the "
-                        "registry (currently sufA/sufD/sufE — see "
-                        "docs/hmm_library_curation.md). Read-only: Efesto never "
-                        "modifies this file. Takes priority over --run_eggnog if "
-                        "both are given.")
+                   help="Existing eggNOG-mapper annotations for rescue of flagged, "
+                        "first-pass rejected candidates. Requires matching protein IDs; "
+                        "takes priority over --run_eggnog.")
     p.add_argument("--run_eggnog", action="store_true",
-                   help="Run eggNOG-mapper internally, scoped only to the small set "
-                        "of ORFs flagged needs_confirmation (never the whole "
-                        "proteome). Requires eggnog-mapper installed (can be "
-                        "installed into this same environment — its package pins "
-                        "python<3.12, which this environment is already capped "
-                        "under, see docs/installation.md) and "
-                        "--eggnog_db_dir pointing at a downloaded eggNOG database "
-                        "(users manage that download themselves — it is tens of GB "
-                        "and not installed by Efesto). Ignored if "
-                        "--eggnog_annotations is also given.")
+                   help="Run eggNOG-mapper on flagged, first-pass rejected candidates; "
+                        "requires a separate installation and --eggnog_db_dir")
     p.add_argument("--eggnog_path", default="emapper.py",
-                   help="Path to emapper.py executable (default: 'emapper.py', "
-                        "assumed in PATH). Only used with --run_eggnog.")
+                   help="eggNOG-mapper executable for --run_eggnog")
     p.add_argument("--eggnog_db_dir",
-                   help="Path to a downloaded eggNOG-mapper reference database "
-                        "directory. Only used with --run_eggnog.")
+                   help="Downloaded eggNOG-mapper database for --run_eggnog")
     p.add_argument("--export_flagged_faa",
-                   help="Write a FASTA of every ORF flagged needs_confirmation to "
-                        "this path, regardless of whether --run_eggnog/"
-                        "--eggnog_annotations is used. Convenience for running your "
-                        "own structure/annotation tool of choice (e.g. Baktfold, "
-                        "ESMFold) on exactly the same small candidate set Efesto "
-                        "flagged.")
-    # ── Topology/motif consistency (runs on every hit, not just flagged ones) ──
-    p.add_argument("--topology_check", action="store_true",
-                   help="Report Phobius topology/signal-peptide predictions and "
-                        "heme-motif consistency for retained hits with expectations "
-                        "in the registry. Unlike eggNOG/Foldseek candidate searches, "
-                        "this is not restricted to needs_confirmation models. "
-                        "These observations do not change hit retention. Off by "
-                        "default; requires Phobius for topology predictions. "
-                        "See docs/evidence.md.")
-    p.add_argument("--phobius_path", default="phobius.pl",
-                   help="Path to phobius.pl executable (default: 'phobius.pl', "
-                        "assumed in PATH). Only used with --topology_check.")
-    # ── Optional structural comparisons (needs_confirmation-flagged hits only) ──
-    p.add_argument("--run_struct_confirmation", action="store_true",
-                   help="Search a curated Foldseek reference database for first-pass "
-                        "rejected candidates flagged needs_confirmation. Requires "
-                        "--foldseek_db_dir and Foldseek; ProstT5 can translate "
-                        "sequences to the 3Di alphabet. Reports raw reference hits "
-                        "and label comparisons, without independently recovering "
-                        "dropped candidates. See docs/evidence.md.")
-    p.add_argument("--foldseek_db_dir",
-                   help="Path to a curated Foldseek reference-structure DB (built with "
-                        "'foldseek createdb'). Only used with --run_struct_confirmation.")
-    p.add_argument("--foldseek_path", default="foldseek",
-                   help="Path to foldseek executable (default: 'foldseek', assumed in "
-                        "PATH). Only used with --run_struct_confirmation.")
-    p.add_argument("--prostt5_weights",
-                   help="Path to downloaded ProstT5 weights (via "
-                        "'foldseek databases ProstT5 <dir> <tmp>'). Only used with "
-                        "--run_struct_confirmation.")
-    p.add_argument("--foldseek_gpu", action="store_true",
-                   help="Use GPU for Foldseek's internal ProstT5 translation "
-                        "(--gpu 1). Only used with --run_struct_confirmation. "
-                        "CPU fallback works but is slow — acceptable here since this "
-                        "tier only ever touches the small flagged subset.")
+                   help="Export flagged, first-pass rejected candidates as protein FASTA")
+    # Keep the output schema stable while source-only integrations are disabled.
+    p.set_defaults(topology_check=False, run_struct_confirmation=False)
     # ── Anvi'o output ─────────────────────────────────────────────────────────
     p.add_argument("--anvio", action="store_true",
                    help="Write Efesto-anvio-functions.tsv, compatible with "
@@ -423,6 +304,13 @@ def main():
     if os.environ.get("EFESTO_DEV_MODE") == "1":
         from efesto._dev import add_dev_arguments
         add_dev_arguments(p)
+        try:
+            from efesto._optional_tools import add_source_tool_arguments
+        except ModuleNotFoundError as error:
+            if error.name != "efesto._optional_tools":
+                raise
+        else:
+            add_source_tool_arguments(p)
     args = p.parse_args()
     if args.threads < 1 or args.hmm_threads < 1:
         p.error("--threads and --hmm_threads must be positive")
@@ -809,6 +697,7 @@ def main():
         # ── Foldseek/ProstT5 structural comparisons ────────────
         # Search only pending candidates; report raw reference hits, not a functional score.
         if args.run_struct_confirmation:
+            from efesto.baktfold import _parse_foldseek_results, run_foldseek
             if not args.foldseek_db_dir:
                 foldseek_status = "input_unavailable"
                 print("[WARN] --run_struct_confirmation given without "
@@ -840,6 +729,7 @@ def main():
     phobius_queries = set()
     phobius_status = "not_run" if args.topology_check else "not_requested"
     if args.topology_check and topology_map and final_rows:
+        from efesto.topology import _parse_phobius_output, run_phobius
         applicable = {scoped_id(r["genome"], r["orf"]): r["sequence"] for r in final_rows
                      if r["hmm_stem"] in topology_map and r.get("sequence")}
         if applicable:

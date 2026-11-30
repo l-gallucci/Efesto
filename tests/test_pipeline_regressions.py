@@ -61,7 +61,9 @@ def test_bakta_short_contig_filtered_by_gff_contig(tmp_path):
 
 
 @pytest.mark.skipif(not shutil.which('hmmsearch'),reason='HMMER required')
-def test_two_genomes_same_orf_receive_independent_topology(tmp_path):
+def test_two_genomes_same_orf_receive_independent_topology(tmp_path, monkeypatch):
+    pytest.importorskip("efesto.topology")
+    monkeypatch.setenv("EFESTO_DEV_MODE", "1")
     lib=setup_library(tmp_path,'MtrA')
     seed=next(iter(read_fasta(ROOT/'data/seeds/curated/MtrA_seeds.faa').values()))
     for name,seq in [('a',seed),('b',seed+'AAA')]:

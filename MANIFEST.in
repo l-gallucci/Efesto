@@ -15,6 +15,8 @@ recursive-include data/seeds/curated *.faa *.aln *.md *.tsv *.json
 recursive-include data/validation/metal_expansion *.faa *.md *.tsv *.json
 recursive-include data/validation/methanobactin *.faa *.tsv *.json
 recursive-include data/validation/siderophores *.faa *.md *.tsv *.json
+exclude src/efesto/_optional_tools.py src/efesto/baktfold.py src/efesto/topology.py
+exclude tests/test_baktfold_parsing.py tests/test_topology.py
 prune benchmark
 prune site
 prune build

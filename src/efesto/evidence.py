@@ -14,7 +14,7 @@ import json
 
 from efesto.categories import canonical_category, rule_category
 from efesto.eggnog import confirm_hit
-from efesto.topology import heme_verdict, topology_verdict
+from efesto.evidence_checks import heme_verdict, topology_verdict
 
 OUTPUT_SCHEMA = "separate-evidence-v1"
 

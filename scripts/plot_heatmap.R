@@ -5,70 +5,14 @@
 # =============================================================================
 # plot_heatmap.R  —  Visualisation script for Efesto output
 # =============================================================================
-# Generates hierarchically clustered, publication-ready heatmaps from Efesto
-# CSV output. Automatically detects the input type (cluster counts vs coverage)
-# and adapts colour scales accordingly.
-#
-# Usage
-# -----
-#   Rscript scripts/plot_heatmap.R --input results/Efesto-heatmap-data.csv
-#   Rscript scripts/plot_heatmap.R --input results/ --type both --format both
-#   Rscript scripts/plot_heatmap.R --input results/ --size a4 --orientation landscape
-#
-# Arguments
-# ---------
-#   --input       Path to a single CSV file OR a Efesto output directory.
-#                 If a directory is given, all *heatmap*.csv files are processed.
-#   --type        Plot type: "static" | "interactive" | "both"  (default: both)
-#   --format      Output format for static: "pdf" | "png" | "both"  (default: both)
-#   --out         Output directory for plots (default: same dir as input CSV)
-#   --size        Page-size preset: "full" | "a4" | "half" | "auto"  (default: full)
-#                   full = US Letter, 8.5x11 in   a4 = 8.27x11.69 in
-#                   half = 8.5x5.5 in             auto = size-to-content (legacy)
-#   --orientation Page orientation for full/a4/half presets: "portrait" | "landscape"
-#                 (default: portrait)
-#   --width       Plot width in inches  (overrides --size)
-#   --height      Plot height in inches (overrides --size)
-#   --font        Font family for all plot text (default: Helvetica)
-#   --min_count   Minimum cluster count/coverage to include a category row (default: 0)
-#   --no_command  Suppress the inset caption showing the Efesto command that
-#                 produced the input CSV (auto-read from Efesto-run.log)
-#   --run_log     Explicit path to an Efesto-run.log to pull the command from
-#                 (default: auto-detected next to the input CSV)
-#   --help        Show this help message
-#
-# Required R packages
-# -------------------
-#   ggplot2, pheatmap, plotly, htmlwidgets, optparse, RColorBrewer, scales
-#
-#   Install with:
-#     conda install -c conda-forge r-ggplot2 r-pheatmap r-plotly r-htmlwidgets
-#                                  r-optparse r-rcolorbrewer r-scales
-#   or:
-#     Rscript -e 'install.packages(c("ggplot2","pheatmap","plotly","htmlwidgets",
-#                                    "optparse","RColorBrewer","scales"))'
-#
-# Font note
-# ---------
-#   "Helvetica" is one of R's built-in PDF base-14 fonts, so --format pdf always
-#   renders correctly. For --format png, R resolves "Helvetica" through the
-#   system's font backend: on macOS (Quartz) it just works; on Linux it is
-#   normally aliased to Nimbus Sans by fontconfig (packages gsfonts/urw-fonts).
-#   If it's missing entirely, PNG rendering silently falls back to the device
-#   default rather than erroring. Use --font to pick a different family
-#   (e.g. "Arial") if needed.
-# =============================================================================
+# R renderer used by `efesto plot`; also usable directly in a source checkout.
+# Inputs are category-by-genome CSV matrices. Counts measure retained clusters,
+# not individual genes. Static output needs optparse and pheatmap. Interactive
+# HTML additionally needs plotly, htmlwidgets and Pandoc.
 
-suppressPackageStartupMessages({
-  if (!require("optparse",     quietly = TRUE)) stop("Package 'optparse' required.")
-  if (!require("ggplot2",      quietly = TRUE)) stop("Package 'ggplot2' required.")
-  if (!require("pheatmap",     quietly = TRUE)) stop("Package 'pheatmap' required.")
-  if (!require("plotly",       quietly = TRUE)) stop("Package 'plotly' required.")
-  if (!require("htmlwidgets",  quietly = TRUE)) stop("Package 'htmlwidgets' required.")
-  if (!require("RColorBrewer", quietly = TRUE)) stop("Package 'RColorBrewer' required.")
-  if (!require("scales",       quietly = TRUE)) stop("Package 'scales' required.")
-  if (!require("grid",         quietly = TRUE)) stop("Package 'grid' required.")
-})
+if (!requireNamespace("optparse", quietly = TRUE))
+  stop("Install R package 'optparse' to use efesto plot.")
+suppressPackageStartupMessages(library(optparse))
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Argument parsing
@@ -115,6 +59,18 @@ if (is.null(opt$input)) {
   print_help(parser)
   stop("--input is required.")
 }
+if (!opt$type %in% c("static", "interactive", "both")) stop("Invalid --type")
+if (!opt$format %in% c("pdf", "png", "both")) stop("Invalid --format")
+if (!is.finite(opt$min_count) || opt$min_count < 0) stop("Invalid --min_count")
+for (dimension in list(opt$width, opt$height))
+  if (!is.null(dimension) && (!is.finite(dimension) || dimension <= 0))
+    stop("Width and height must be positive and finite")
+packages <- c(if (opt$type %in% c("static", "both")) "pheatmap",
+              if (opt$type %in% c("interactive", "both")) c("plotly", "htmlwidgets"))
+for (package in packages)
+  if (!requireNamespace(package, quietly = TRUE)) stop("Install R package '", package, "'.")
+if (opt$type %in% c("interactive", "both") && !nzchar(Sys.which("pandoc")))
+  stop("Pandoc is required for self-contained interactive HTML. Use --type static or install pandoc.")
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Page-size presets (inches)
@@ -174,7 +130,8 @@ read_command_caption <- function(csv_path, explicit, wrap_width = 100) {
 # ─────────────────────────────────────────────────────────────────────────────
 
 collect_csvs <- function(path) {
-  if (file.info(path)$isdir) {
+  if (!file.exists(path)) stop("Input not found: ", path)
+  if (dir.exists(path)) {
     files <- list.files(path, pattern = "heatmap.*\\.csv$",
                         full.names = TRUE, ignore.case = TRUE)
     # Also grab the comment-header coverage file
@@ -197,13 +154,25 @@ cat(sprintf("[INFO] Found %d heatmap file(s)\n", length(csv_files)))
 # ─────────────────────────────────────────────────────────────────────────────
 
 detect_type <- function(filepath) {
-  # Peek at comment lines for coverage metric label
-  lines <- readLines(filepath, n = 3)
-  if (any(grepl("^#.*coverage metric", lines, ignore.case = TRUE)))
-    return("coverage")
-  if (any(grepl("^#", lines)))
-    return("coverage")   # any comment header → coverage file
-  return("count")
+  lines <- readLines(filepath, n = 3, warn = FALSE)
+  if (grepl("coverage", basename(filepath), ignore.case = TRUE) ||
+      any(grepl("^#.*coverage metric", lines, ignore.case = TRUE))) "coverage" else "count"
+}
+
+matrix_unit <- function(filepath, type) {
+  lines <- readLines(filepath, n = 3, warn = FALSE)
+  if (type == "coverage") {
+    if (any(grepl("coverage_per_million_sum", lines))) "Coverage per million (sum)"
+    else "Contig mean depth (sum per hit)"
+  } else {
+    log_path <- find_run_log(filepath, opt$run_log)
+    normalized <- FALSE
+    if (!is.null(log_path)) {
+      command <- grep("^Command\\s*:", readLines(log_path, warn = FALSE), value = TRUE)
+      normalized <- any(grepl("(^|[[:space:]])--norm([[:space:]]|$)", command))
+    }
+    if (normalized) "Clusters per 1,000 proteins" else "Retained clusters"
+  }
 }
 
 load_heatmap_csv <- function(filepath) {
@@ -217,18 +186,19 @@ load_heatmap_csv <- function(filepath) {
 }
 
 clean_matrix <- function(df, min_count = 0) {
-  # Remove rows where all values <= min_count
-  keep <- apply(df, 1, function(x) max(x, na.rm = TRUE) > min_count)
+  if (!is.numeric(df) || any(!is.finite(df)) || any(df < 0))
+    stop("Matrix values must be finite, nonnegative numbers")
+  if (!nrow(df) || !ncol(df)) stop("Matrix has no categories or samples")
+  keep <- apply(df, 1, max) > min_count
   df <- df[keep, , drop = FALSE]
-  if (nrow(df) == 0) stop("No rows remain after filtering (--min_count too high?)")
-  # Remove columns that are all zero
-  keep_col <- apply(df, 2, function(x) max(x, na.rm = TRUE) > 0)
-  df[, keep_col, drop = FALSE]
+  if (nrow(df) == 0) stop("No categories exceed --min_count")
+  # Zero-valued samples are retained so absence is visible in comparisons.
+  df
 }
 
 pretty_category <- function(x) {
   x <- gsub("_", " ", x)
-  x <- gsub("-", " — ", x)
+  x <- gsub("-", " / ", x)
   x <- tools::toTitleCase(x)
   x
 }
@@ -251,7 +221,7 @@ palette_for_type <- function(type) {
 # Static heatmap (pheatmap)
 # ─────────────────────────────────────────────────────────────────────────────
 
-make_static <- function(mat, title, type, out_base, caption,
+make_static <- function(mat, title, type, out_base, caption, unit_label,
                         formats = "both",
                         width = NULL, height = NULL,
                         font = "Helvetica",
@@ -269,12 +239,12 @@ make_static <- function(mat, title, type, out_base, caption,
   rownames(mat) <- pretty_category(rownames(mat))
 
   # Legend label
-  legend_title <- if (type == "coverage") "Coverage / depth" else "Cluster count"
+  legend_title <- unit_label
 
   # Value breaks: log1p scaling for counts, linear for coverage
   if (type == "count" && max(mat) > 10) {
     mat_display <- log1p(mat)
-    legend_title <- "log(count + 1)"
+    legend_title <- paste0("log1p: ", unit_label)
   } else {
     mat_display <- mat
   }
@@ -285,6 +255,7 @@ make_static <- function(mat, title, type, out_base, caption,
   built <- pheatmap::pheatmap(
     mat_display,
     color             = pal,
+    breaks            = seq(0, max(mat_display), length.out = length(pal) + 1),
     cluster_rows      = cluster_rows && nrow_ > 1,
     cluster_cols      = cluster_cols && ncol_ > 1,
     clustering_method = "ward.D2",
@@ -294,7 +265,7 @@ make_static <- function(mat, title, type, out_base, caption,
     fontsize_row      = 9,
     fontsize_col      = 8,
     angle_col         = 45,
-    main              = title,
+    main              = paste(title, legend_title, sep = "\n"),
     legend            = TRUE,
     fontfamily        = font,
     filename          = NA,
@@ -303,19 +274,19 @@ make_static <- function(mat, title, type, out_base, caption,
 
   render <- function(open_device) {
     open_device()
+    on.exit(grDevices::dev.off(), add = TRUE)
     grid::grid.newpage()
     grid::grid.draw(built$gtable)
     if (!is.null(caption)) {
       grid::grid.text(
         caption,
-        x  = unit(0.5, "npc"),
-        y  = unit(4, "bigpts"),
+        x  = grid::unit(0.5, "npc"),
+        y  = grid::unit(4, "bigpts"),
         just = "bottom",
         gp = grid::gpar(fontsize = 6.5, fontfamily = font, col = "grey35",
                          lineheight = 1.1)
       )
     }
-    grDevices::dev.off()
   }
 
   if (formats %in% c("pdf", "both")) {
@@ -335,27 +306,28 @@ make_static <- function(mat, title, type, out_base, caption,
 # Interactive heatmap (plotly)
 # ─────────────────────────────────────────────────────────────────────────────
 
-make_interactive <- function(mat, title, type, out_base, caption,
+make_interactive <- function(mat, title, type, out_base, caption, unit_label,
                              font = "Helvetica",
                              cluster_rows = TRUE, cluster_cols = TRUE) {
 
-  # Apply clustering to get dendrogram order
+  # Use the same display-scale distances as the static heatmap.
+  clustering_mat <- if (type == "count" && max(mat) > 10) log1p(mat) else mat
   if (cluster_rows && nrow(mat) > 1) {
-    hc_row <- hclust(dist(mat),    method = "ward.D2")
+    hc_row <- hclust(dist(clustering_mat), method = "ward.D2")
     mat    <- mat[hc_row$order, , drop = FALSE]
   }
   if (cluster_cols && ncol(mat) > 1) {
-    hc_col <- hclust(dist(t(mat)), method = "ward.D2")
+    hc_col <- hclust(dist(t(clustering_mat)), method = "ward.D2")
     mat    <- mat[, hc_col$order,  drop = FALSE]
   }
 
   # Display values
   if (type == "count" && max(mat) > 10) {
     display_mat <- log1p(mat)
-    cbar_title  <- "log(n + 1)"
+    cbar_title  <- paste0("log1p: ", unit_label)
   } else {
     display_mat <- mat
-    cbar_title  <- if (type == "coverage") "Coverage / depth" else "Cluster count"
+    cbar_title  <- unit_label
   }
 
   colorscale <- if (type == "coverage") {
@@ -388,6 +360,8 @@ make_interactive <- function(mat, title, type, out_base, caption,
 
   fig <- plotly::plot_ly(
     z           = display_mat,
+    zmin        = 0,
+    zmax        = max(display_mat),
     x           = colnames(mat),
     y           = pretty_category(rownames(mat)),
     type        = "heatmap",
@@ -395,8 +369,8 @@ make_interactive <- function(mat, title, type, out_base, caption,
     text        = hover_text,
     hoverinfo   = "text",
     colorbar    = list(title = cbar_title)
-  ) %>%
-    plotly::layout(
+  )
+  fig <- plotly::layout(fig,
       title       = list(text = title, font = list(size = 14, family = font)),
       font        = list(family = font),
       xaxis       = list(title = "", tickangle = -45,
@@ -405,8 +379,8 @@ make_interactive <- function(mat, title, type, out_base, caption,
                          tickfont = list(size = 9, family = font)),
       annotations = annotations,
       margin      = list(l = 200, b = 140, t = 60, r = 60)
-    ) %>%
-    plotly::config(displayModeBar = TRUE,
+    )
+  fig <- plotly::config(fig, displayModeBar = TRUE,
                    toImageButtonOptions = list(
                      format = "png", filename = basename(out_base),
                      width = 1200, height = 800
@@ -421,6 +395,8 @@ make_interactive <- function(mat, title, type, out_base, caption,
 # Main loop
 # ─────────────────────────────────────────────────────────────────────────────
 
+failures <- 0L
+outputs <- 0L
 for (csv_path in csv_files) {
 
   cat(sprintf("\n[INFO] Processing: %s\n", basename(csv_path)))
@@ -432,11 +408,11 @@ for (csv_path in csv_files) {
   # Load and clean
   df  <- tryCatch(load_heatmap_csv(csv_path),
                   error = function(e) { warning("Could not load ", csv_path, ": ", e$message); NULL })
-  if (is.null(df)) next
+  if (is.null(df)) { failures <- failures + 1L; next }
 
   mat <- tryCatch(clean_matrix(as.matrix(df), min_count = opt$min_count),
                   error = function(e) { warning(e$message); NULL })
-  if (is.null(mat)) next
+  if (is.null(mat)) { failures <- failures + 1L; next }
 
   cat(sprintf("[INFO]   Matrix: %d categories × %d genomes\n", nrow(mat), ncol(mat)))
 
@@ -449,10 +425,12 @@ for (csv_path in csv_files) {
 
   # Title
   title <- if (data_type == "coverage") {
-    "Efesto — Coverage-based abundance"
+    "Efesto: coverage by category"
   } else {
-    "Efesto — Gene presence by category"
+    "Efesto: retained clusters by category"
   }
+
+  unit_label <- matrix_unit(csv_path, data_type)
 
   # Inset caption: the Efesto command that produced this CSV
   caption <- if (opt$no_command) NULL else read_command_caption(csv_path, opt$run_log)
@@ -464,27 +442,30 @@ for (csv_path in csv_files) {
 
   # Generate plots
   if (opt$type %in% c("static", "both")) {
-    tryCatch(
-      make_static(mat, title, data_type, out_base, caption,
+    ok <- tryCatch({
+      make_static(mat, title, data_type, out_base, caption, unit_label,
                   formats      = opt$format,
                   width        = page$width,
                   height       = page$height,
                   font         = opt$font,
                   cluster_rows = cluster_rows,
-                  cluster_cols = cluster_cols),
-      error = function(e) warning("Static plot failed: ", e$message)
-    )
+                  cluster_cols = cluster_cols)
+      TRUE
+    }, error = function(e) { warning("Static plot failed: ", e$message); FALSE })
+    if (ok) outputs <- outputs + 1L else failures <- failures + 1L
   }
 
   if (opt$type %in% c("interactive", "both")) {
-    tryCatch(
-      make_interactive(mat, title, data_type, out_base, caption,
+    ok <- tryCatch({
+      make_interactive(mat, title, data_type, out_base, caption, unit_label,
                        font         = opt$font,
                        cluster_rows = cluster_rows,
-                       cluster_cols = cluster_cols),
-      error = function(e) warning("Interactive plot failed: ", e$message)
-    )
+                       cluster_cols = cluster_cols)
+      TRUE
+    }, error = function(e) { warning("Interactive plot failed: ", e$message); FALSE })
+    if (ok) outputs <- outputs + 1L else failures <- failures + 1L
   }
 }
 
-cat("\n[DONE] All plots written.\n")
+if (failures > 0L || outputs == 0L) stop("Plotting incomplete: ", failures, " failure(s)")
+cat("\n[DONE] Requested heatmaps written.\n")

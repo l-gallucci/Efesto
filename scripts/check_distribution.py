@@ -9,6 +9,7 @@ import hashlib
 import io
 import json
 import os
+import shutil
 from pathlib import Path
 import subprocess
 import tarfile
@@ -42,6 +43,10 @@ def check(wheel, sdist, smoke=False):
             rel = "hmm_library/" + row["hmm_file"]
             assert sha(whl.read("efesto/data/" + rel)) == sha(source(rel)), rel
         assert "efesto/decisions.py" in names
+        assert whl.read("efesto/data/scripts/plot_heatmap.R") == source("scripts/plot_heatmap.R")
+        for module in ("topology", "baktfold", "_optional_tools"):
+            assert "efesto/" + module + ".py" not in names
+            assert top + "/src/efesto/" + module + ".py" not in source_names
         for name in ("HMM-bitcutoffs.txt", "FeGenie-map.txt",
                      "category_catalog.tsv", "category_curation.tsv", "siderophore_metadata.tsv", "siderophore_reclassification.tsv", "model_licenses.tsv",
                      "LICENSES.md"):
@@ -109,7 +114,13 @@ def check(wheel, sdist, smoke=False):
             assert Path(installed["library"]).resolve().is_relative_to(env_dir.resolve()), installed
             command = env_dir / "bin" / "efesto"
             assert run([str(command), "--version"]).strip() == "Efesto " + result["version"]
-            run([str(command), "--help"])
+            help_text = run([str(command), "--help"])
+            for flag in ("--topology_check", "--run_struct_confirmation", "--foldseek_path", "--phobius_path"):
+                assert flag not in help_text
+            assert "--input" in run([str(command), "plot", "--help"])
+            for module in ("topology", "baktfold", "_optional_tools"):
+                assert run([str(python), "-I", "-c",
+                    "import importlib.util;print(importlib.util.find_spec('efesto." + module + "'))"]).strip() == "None"
             faa = root / "proteins"
             faa.mkdir()
             (faa / "sample.faa").write_text(">reference_1\n" + sequence + "\n")
@@ -131,6 +142,15 @@ def check(wheel, sdist, smoke=False):
             assert decisions[0]["context_decision"] == "bypassed"
             assert (output / "Efesto-UniOP-pair-evidence.tsv").is_file()
             result["clean_wheel_install_and_real_hmmer_run"] = True
+            if shutil.which("Rscript"):
+                available = subprocess.run(["Rscript", "--vanilla", "-e",
+                    'quit(status=if(all(vapply(c("pheatmap","optparse"),requireNamespace,logical(1),quietly=TRUE)))0 else 1)'],
+                    env=env, capture_output=True)
+                if available.returncode == 0:
+                    run([str(command), "plot", "--input", str(output), "--type", "static",
+                         "--format", "pdf", "--size", "auto", "--no_command"])
+                    assert (output / "Efesto-heatmap-data.pdf").read_bytes().startswith(b"%PDF")
+                    result["installed_wheel_plot_render"] = True
     return result
 
 

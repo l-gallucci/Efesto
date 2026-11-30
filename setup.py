@@ -11,12 +11,23 @@ from setuptools.command.build_py import build_py
 ROOT = Path(__file__).resolve().parent
 
 
+SOURCE_ONLY = {"_optional_tools", "baktfold", "topology"}
+
+
 class BuildWithLibrary(build_py):
+    def find_package_modules(self, package, package_dir):
+        return [item for item in super().find_package_modules(package, package_dir)
+                if package != "efesto" or item[1] not in SOURCE_ONLY]
+
     def run(self):
         super().run()
         if getattr(self, "editable_mode", False):
             # Editable installations read the maintained repository library.
             return
+        for module in SOURCE_ONLY:
+            stale = Path(self.build_lib) / "efesto" / (module + ".py")
+            if stale.exists():
+                stale.unlink()
         destination = Path(self.build_lib) / "efesto" / "data"
         library = ROOT / "hmm_library"
         sources = [p for p in library.iterdir()
@@ -38,6 +49,9 @@ class BuildWithLibrary(build_py):
         for name in ("LICENSE", "THIRD_PARTY_NOTICES.md", "CITATION.cff"):
             shutil.copyfile(ROOT / name, destination / name)
         shutil.copytree(ROOT / "LICENSES", destination / "LICENSES")
+        plots = destination / "scripts"
+        plots.mkdir()
+        shutil.copyfile(ROOT / "scripts/plot_heatmap.R", plots / "plot_heatmap.R")
         examples = destination / "examples"
         examples.mkdir()
         shutil.copyfile(ROOT / "operon_rules.json", examples / "operon_rules.json")
