@@ -58,7 +58,7 @@ contigs in the JSON engine; anchor requirements are not automatically relaxed.
 
 ## Read rule outcomes
 
-The [context-evidence table](evidence.md#neighborhood-observations) reports rule
+The [context-evidence table](evidence.md#neighborhood-evidence) reports rule
 requirements against the retained neighborhood. It distinguishes satisfaction,
 bypass and missing information, and counts model families separately from copies.
 It does not replay every branch taken by the filtering engine.

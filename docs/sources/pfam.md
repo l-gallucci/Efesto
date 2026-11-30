@@ -20,3 +20,5 @@ threshold estimation.
 Version suffixes identify source-model revisions. A newer revision can change the
 alignment, family boundaries or GA; the accession and threshold must be updated
 together. Complete import metadata are in the [registry](../../hmm_library/hmm_registry.tsv).
+
+{{source_models_pfam}}

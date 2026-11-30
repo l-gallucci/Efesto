@@ -14,3 +14,5 @@ with few training records. They have not been retrained by Efesto.
 
 Matches indicate candidate Mn-associated proteins. Shared oxidase and peroxidase
 families require the source-specific interpretation and genomic context.
+
+{{source_models_mnoxgenetool}}

@@ -17,7 +17,8 @@ required only for their corresponding execution paths.
 | Evidence reporting | `evidence.py` | Per-hit observations, availability and retained-neighborhood rule assessments |
 | Filter decisions | `decisions.py`, `operon.py` | Actual decisions for selected candidates, disk spooling and final rescue status |
 | Optional context | `uniop.py`, `bgc.py` | Operon probabilities and qualifying BGC overlap |
-| Optional confirmation | `eggnog.py`, `baktfold.py`, `topology.py` | Applicable annotation, structure and topology evidence |
+| Annotation comparison | `eggnog.py` | Candidate annotation and rescue |
+| Visualisation | `plotting.py`, `scripts/plot_heatmap.R` | Static and interactive heatmaps |
 | Coverage | `coverage.py` | Coverage inputs and optional normalization |
 | Export | `writers.py` | Summary, tidy TSV, GFF3, sequence and anvi'o exports |
 
@@ -47,7 +48,7 @@ external-tool versions alongside the run log.
 
 ## Separate evidence
 
-`evidence.py` records search gates, available annotation/structure/topology
+`evidence.py` records search gates, available annotation and context
 observations and retained-neighborhood rule assessments without a combined score.
 UniOP probabilities remain pair-level observations; qualifying BGC regions are
 reported per overlapping ORF. Missing data and bypassed rules are explicit.

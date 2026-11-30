@@ -86,11 +86,12 @@ def catalog_fragments():
         raise ValueError('Siderophore metadata differs from registry')
     fragments = {
         'catalog_summary': summary,
+        'catalog_headline': f"**{on} enabled HMM profiles across {len({r['category'] for r in rows if enabled(r)})} functional categories**, integrating eight source collections and import channels.",
         'category_table': count_table('category', 'Category'),
         'source_table': count_table('source', 'Source'),
         'curated_table': table(['Profile', 'NSEQ', 'Cutoff (bits)', 'Status'], [
             (f"`{r['stem']}`", r['nseq'], r['cutoff'], r['status'])
-            for r in sorted(rows, key=lambda r: r['stem']) if r['source'] == 'curated'
+            for r in sorted(rows, key=lambda r: r['stem']) if r['source'] == 'curated' and enabled(r)
         ]),
     }
     for source in SOURCE_NAMES:
@@ -98,9 +99,22 @@ def catalog_fragments():
         searched = sum(enabled(r) for r in group)
         experimental = sum(r['status'] == 'experimental' for r in group)
         fragments['source_summary_' + source] = (
-            f"Bundled subset: **{len(group)} profiles**, **{searched} enabled** "
-            f"({experimental} experimental), **{len(group) - searched} excluded**."
+            f"**{searched} enabled profiles**, including **{experimental} experimental**. "
+            "The list below gives their current Efesto categories."
         )
+        model_table = table(['Model', 'Efesto category', 'Cutoff (bits)', 'Status'], [
+            (f"`{r['stem']}`", r['category'],
+             r['cutoff'] if float(r['cutoff']) > 0 else 'Generic', r['status'])
+            for r in sorted(group, key=lambda r: (r['category'], r['stem'])) if enabled(r)
+        ])
+        fragments['source_models_' + source] = (
+            '<details markdown="1">\n<summary>Enabled models and categories</summary>\n\n' +
+            model_table + '\n\n</details>'
+        )
+    readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+    recorded = readme.split('<!-- catalog-counts:start -->', 1)[1].split('<!-- catalog-counts:end -->', 1)[0].strip()
+    if recorded != fragments['catalog_headline']:
+        raise ValueError('README model counts differ from the registry')
     return fragments
 
 
@@ -122,10 +136,16 @@ def on_files(files, config):
         raise ValueError('Public CLI reference could not be generated')
     content = (
         '# Command reference\n\n'
-        'Generated from the public `efesto --help` for this source revision.\n'
-        'Use your installed command’s help when working with an older release.\n\n'
+        'Run `efesto --help` for annotation options, `efesto plot --help` for figures,\n'
+        'or `efesto checkenv` to inspect installed dependencies.\n\n'
+        '## Annotation\n\n'
         '```text\n' + help_text + '\n```\n'
     )
+    plot_help = subprocess.run(
+        [sys.executable, '-m', 'efesto.cli', 'plot', '--help'],
+        cwd=ROOT, env=env, check=True, capture_output=True, text=True,
+    ).stdout.strip()
+    content += '\n## Figures\n\n```text\n' + plot_help + '\n```\n'
     files.append(File.generated(config, 'command-reference.md', content=content))
     return files
 

@@ -31,15 +31,15 @@ each observation.
 1. Check the HMM identifier, model source, bitscore, E-value and effective threshold.
 2. Inspect `retention_mode` and any applicable context-rule observations. Use
    `Efesto-filter-decisions.tsv` to trace why a selected HMM candidate was retained,
-   excluded or rescued; see the [decision guide](evidence.md#why-was-a-candidate-excluded).
+   excluded or rescued; see the [decision guide](evidence.md#filtering-outcomes).
 3. Read optional-tool availability before interpreting a comparison or missing value.
 4. Keep discordant observations visible; another result does not cancel them out.
 5. Distinguish per-ORF counts from the cluster-count matrix before comparing samples.
 
 For a minimum SUF rule, `satisfied_minimum` means that the configured minimum of
 distinct model families was observed. It does not mean every SUF component exists.
-For MtrA plus LanM hits, LanM does not supply a missing Mtr component. See
-[worked examples](evidence.md#worked-examples).
+Repeated copies of MtrA do not supply the other components of an MtrCAB system.
+See [neighborhood evidence](evidence.md#neighborhood-evidence).
 
 ## Model-specific scope
 

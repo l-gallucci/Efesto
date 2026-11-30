@@ -21,3 +21,5 @@ source publication and collection for model construction and original annotation
 
 A match to an ATPase, permease or efflux family does not by itself establish its
 substrate or a resistance phenotype.
+
+{{source_models_methmmdb}}

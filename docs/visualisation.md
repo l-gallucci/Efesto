@@ -1,105 +1,85 @@
 # Visualisation
 
-Efesto includes `scripts/plot_heatmap.R` for static and interactive heatmaps.
-
----
-
-## Features
-
-- Hierarchical clustering (Ward's method) on both axes
-- White → orange → red for cluster counts; white → blue for coverage
-- Count matrices with a maximum above 10 use `log1p` for display
-- Static PDF/PNG via `pheatmap`
-- Interactive self-contained HTML via `plotly`
-- Compatible with FeGenie's R script input format
-
----
-
-## Installation
+`efesto plot` creates static PDF/PNG heatmaps and self-contained interactive HTML
+from the matrices of a completed Efesto run. It does not repeat annotation.
 
 ```bash
-conda install -c conda-forge r-pheatmap r-plotly r-htmlwidgets r-optparse r-rcolorbrewer r-scales
+# Cluster-count and available coverage matrices
+efesto plot --input efesto_out/ --out figures/
+
+# Static PDF for a slide or manuscript
+efesto plot --input efesto_out/ --type static --format pdf \
+  --size a4 --orientation landscape --no_command --out figures/
+
+# Interactive HTML for one matrix
+efesto plot --input efesto_out/Efesto-heatmap-data.csv --type interactive
 ```
 
----
+## Dependencies
 
-## Usage
+The supplied environment includes the plotting dependencies. For another installation:
 
 ```bash
-# Process entire results directory (auto-detects CSV files)
-Rscript scripts/plot_heatmap.R --input results/
-
-# Static PDF only
-Rscript scripts/plot_heatmap.R --input results/ --type static --format pdf --out figures/
-
-# Interactive HTML, filter low-count categories
-Rscript scripts/plot_heatmap.R --input results/ --type interactive --min_count 1
-
-# Specify a single CSV
-Rscript scripts/plot_heatmap.R --input results/Efesto-heatmap-data.csv
+conda install -c conda-forge r-base r-optparse r-pheatmap r-plotly r-htmlwidgets pandoc
 ```
 
----
+Static plots use `pheatmap`; interactive plots use `plotly` and `htmlwidgets`.
+Pandoc is required for self-contained HTML. Static plotting does not require
+plotly or Pandoc. The R script is bundled with release installations.
 
-## Arguments
-
-| Argument | Default | Description |
-|----------|---------|-------------|
-| `--input` | *(required)* | CSV file or output directory |
-| `--type` | `both` | `static` \| `interactive` \| `both` |
-| `--format` | `both` | `pdf` \| `png` \| `both` (static only) |
-| `--out` | same as input | Output directory |
-| `--width` / `--height` | auto | Plot dimensions in inches |
-| `--min_count` | `0` | Minimum value to include a category row |
-| `--no_cluster_rows` | off | Disable row clustering |
-| `--no_cluster_cols` | off | Disable column clustering |
-
----
-
-## Input files
-
-The script reads:
-
-- `Efesto-heatmap-data.csv` — cluster-count matrix (categories × genomes)
-- `Efesto-coverage-heatmap.csv` — coverage matrix (same shape; optional)
-
-The matrices use the FeGenie-compatible CSV layout. Their units differ:
+## What the matrices measure
 
 | Input | Unit |
 |---|---|
 | `Efesto-heatmap-data.csv` | Distinct retained clusters per category and genome |
-| The same file generated with `--norm` | Clusters per 1,000 input proteins |
-| `Efesto-coverage-heatmap.csv` | Sum of per-hit contig mean depths, or the configured coverage normalisation |
+| The same file from a run with `--norm` | Clusters per 1,000 input proteins |
+| `Efesto-coverage-heatmap.csv` | Sum of contig mean depths over retained hits |
+| Coverage from a run with `--norm_coverage` | Sum of the configured coverage-per-million values over retained hits |
 
-Two retained genes of the same category in one cluster contribute **one** to the
-raw cluster matrix and **two** to a per-ORF count. Use `Efesto-results-long.tsv`
-when the question is how many retained genes matched. State the unit and any
-normalisation in figure captions. Coverage is not a confidence measure or
-transcript TPM; see [coverage units](output_formats.md#coverage-normalisation).
+Two genes of the same category in one cluster contribute **one** cluster and
+**two** retained ORFs. Use `Efesto-results-long.tsv` for gene counts.
+Coverage summaries are DNA-based measures; see [coverage units](output_formats.md#coverage-normalisation).
 
----
+Count matrices with a maximum above 10 use `log1p` for display. Coverage uses a
+linear scale. Both renderers use Ward clustering on the display values and keep
+zero-valued samples visible. Clustering summarizes the selected matrix and does
+not estimate phylogenetic relationships.
 
-## Custom downstream analysis
+Count normalization is read from the adjacent `Efesto-run.log`; keep it beside
+the matrix, or provide `--run_log`. Coverage units are recorded in the CSV header.
+State the unit and any normalization in figure captions.
 
-For custom plots, `Efesto-results-long.tsv` is the recommended starting
-point (one row per ORF, all columns including `threshold_type`, evidence statuses and `model_nseq`):
+## Plot options
+
+| Option | Default | Purpose |
+|---|---|---|
+| `--input` | Required | Matrix CSV or Efesto output directory |
+| `--out` | Input directory | Destination for figures |
+| `--type` | `both` | `static`, `interactive` or `both` |
+| `--format` | `both` | Static `pdf`, `png` or `both` |
+| `--size` | `full` | `full`, `a4`, `half` or `auto` |
+| `--orientation` | `portrait` | Page orientation |
+| `--width`, `--height` | Page preset | Dimensions in inches |
+| `--font` | `Helvetica` | Plot font |
+| `--min_count` | `0` | Keep rows with a value above this threshold in at least one sample |
+| `--no_cluster_rows`, `--no_cluster_cols` | Off | Disable clustering on the selected axis |
+| `--no_command` | Off | Omit the run command caption |
+| `--run_log` | Auto-detected | Explicit run log for units and captions |
+
+`efesto plot --help` lists the options. The standalone
+`scripts/plot_heatmap.R` interface remains available in source checkouts.
+
+## Other analyses
+
+For custom plots, use the long-format table and retain the distinction between
+family assignments, functional categories and evidence availability:
 
 ```r
-library(tidyverse)
+library(dplyr)
+library(readr)
 
-hits <- read_tsv("results/Efesto-results-long.tsv")
-
-# Retained family matches by category and search-gate type
-hits |>
-  count(category, threshold_type, name = "orf_hits")
-
-# Inspect iron-reduction family matches alongside available evidence
-hits |>
-  filter(str_detect(category, "Iron-Reduction")) |>
-  select(genome, contig, gene, bitscore, evalue, threshold_type,
-         topology_verdict, heme_verdict, uniop_status)
+hits <- read_tsv("efesto_out/Efesto-results-long.tsv")
+hits |> count(category, name = "retained_orfs")
 ```
 
-Counts describe retained annotations; neither an optional-tool status nor a
-model-specific cutoff alone establishes biological function. See
-[interpretation](interpretation.md) and [separate evidence](evidence.md).
+See [interpretation](interpretation.md) for biological scope and limitations.

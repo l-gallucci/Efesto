@@ -25,3 +25,5 @@ normalized; selected overlapping or sparse entries remain excluded in the
 Individual NRPS/NIS or Cnt matches do not establish a complete pathway or identify
 one siderophore/metallophore product. KOfam profiles retain their original
 provider's conditions as well as their import provenance.
+
+{{source_models_tabuteau}}

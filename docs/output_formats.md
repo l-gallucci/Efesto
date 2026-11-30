@@ -106,7 +106,7 @@ Interpret retained candidates using their model scope and available evidence.
 The rule-version hash fingerprints the configuration, not the software source.
 Keep the source revision and run log for reproducibility. `--all_results` records
 context/second-pass bypasses; an explicitly requested short-contig filter still
-applies. Decision records are spooled to disk to limit memory use.
+applies.
 
 ## GFF3 and sequence headers
 
@@ -133,7 +133,7 @@ in that run uses `genome::original_orf`, for example
 
 `Efesto-protein-id-map.tsv` links `query_id`, `export_id`, `genome`, `orf`,
 `bakta_id` and `contig`. Dropped confirmation candidates have an empty `export_id`.
-Queries sent to optional confirmation/topology tools always use scoped IDs.
+Queries sent to eggNOG-mapper use scoped IDs.
 External eggNOG annotations with original unscoped IDs remain usable only when
 those IDs identify a single protein across **all** input genomes. Ambiguous IDs
 stop the run with an explanation; use the scoped candidate FASTA to annotate them.

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Add `efesto plot` with bundled static/interactive heatmap rendering; preserve
+  zero-valued samples, use consistent clustering and report rendering failures.
+- Limit the public interface and distributions to supported integrations;
+  retain structural/topology integrations in the source checkout.
+- Simplify user documentation and generate source-specific model/category tables
+  with registry-checked landing-page counts.
+
 - Retain the original long IsdG family 3 and NRPS group 2 profiles as experimental
   to preserve distinct architecture or alignment coverage. Import TIGR02275.1
   with its source GA for the DHB-activating ligase family, including VabE relatives.

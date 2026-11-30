@@ -1,110 +1,92 @@
-# How Efesto processes a dataset
+# Pipeline
 
-Efesto first decides which protein-family matches to retain, then reports the
-available evidence for those matches. HMMER bitscores remain part of the search;
-there is no combined confidence score or final confidence cutoff.
+Efesto searches protein sequences against the selected HMM library, groups nearby
+matches and applies family-specific context rules. It reports the retained
+annotations together with match statistics and supporting observations.
 
 ```text
-Assemblies (FNA) → Pyrodigal/Pyrodigal-GV → proteins + coordinates
-Existing proteins (FAA) + optional matching GFF ────────────┘
-       ↓
-Enabled HMM profiles → bitscore and E-value gates → best accepted hit per ORF
-       ↓
-Genomic grouping → context/per-protein filters
-       ↓
-Optional eggNOG rescue of flagged, first-pass rejected candidates
-       ↓
-Retained annotations + separate context, tool and UniOP-pair evidence
-       ↓
-Tables, cluster-count/coverage matrices, matched sequences and GFF3
+Assemblies                         Protein sequences
+    │                                     │
+Gene prediction                    Matching GFF, if available
+    └───────────────┬─────────────────────┘
+              HMMER searches
+                    │
+        Score and E-value thresholds
+                    │
+          Best accepted HMM per ORF
+                    │
+      Neighborhood and sequence filters
+                    │
+       Optional eggNOG candidate rescue
+                    │
+     Annotations, evidence and count matrices
 ```
 
-## 1. Prepare proteins and coordinates
+## Inputs and gene prediction
 
-With `--fna_dir`, Efesto predicts genes using Pyrodigal-GV by default; Pyrodigal
-can be selected explicitly. With `--faa_dir`, it searches the supplied proteins.
-Gene-prediction caches are checked against assembly content, caller/version and
-meta/single mode. Only complete, unchanged FAA/GFF outputs are reused; a prediction
-failure stops annotation. Only assemblies selected for the current run are searched.
-Matching GFF coordinates allow grouping by contig, genomic separation and,
-optionally, strand. See [input workflows](workflows.md).
+`--fna_dir` accepts nucleotide assemblies. Efesto predicts genes with Pyrodigal-GV
+by default; `--gene_caller pyrodigal` selects Pyrodigal. Use `--meta` for MAGs and
+fragmented assemblies. Unchanged gene predictions can be reused on reruns.
 
-Without coordinates, the fallback assumes Prodigal-style ordinal identifiers.
-A gene catalog instead uses singleton clusters; catalog numbering does not
-establish genomic proximity.
+`--faa_dir` accepts existing proteins. Supply matching CDS coordinates with
+`--gff_dir` for grouping by contig, distance and strand. Without coordinates,
+Efesto can infer ordinal proximity from Prodigal-style identifiers.
+For a gene catalog, use `--catalog_mode` to treat proteins as independent
+singletons. Catalog identifiers do not describe genomic neighborhoods.
+See [input workflows](workflows.md).
 
-## 2. Search the enabled profiles
+## HMM search
 
-Active and experimental profiles are enabled unless category selection removes
-them. Profiles whose registry status starts with `deprecated` or `inactive` are
-excluded. Experimental profiles have model-specific interpretation notes in the
-[catalog and scope guide](hmm_library.md).
+Category selection determines which enabled models are searched. Both `active`
+and `experimental` models run by default; deprecated and inactive models do not.
+Each hit must pass the model-specific full-sequence bitscore cutoff, or the
+generic floor of **30 bits** when no positive model cutoff exists. Every accepted
+hit must also meet the E-value limit, **1e-5** by default.
 
-Each search uses a positive model-specific full-sequence cutoff where available.
-Otherwise the generic bitscore floor defaults to **30**. The E-value limit defaults
-to **1e-5** and applies to every accepted hit. `threshold_type` records which
-cutoff path was used. The maintained registry records the authoritative model
-cutoffs; the bundled runtime table preserves those values without rounding.
+Efesto selects the highest raw bitscore among accepted models for each ORF.
+This is a best-hit assignment, not a probability comparison between families.
+Use `--keep_tblout` to retain the HMMER tables when examining competing matches.
+Cutoff provenance is described in the [model catalog](hmm_library.md#thresholds).
 
-Efesto retains one accepted HMM per ORF using the highest raw bitscore across
-accepted matches. This can conceal competing-family matches: inspect tblout
-files retained with `--keep_tblout` when investigating paralogs. Bitscores across
-models are not a common probability scale.
+## Neighborhood and sequence filters
 
-## 3. Group and filter family matches
+With coordinates, Efesto groups nearby hits using `--max_bp_gap` and optional
+strand agreement. Individual systems can have tighter distance limits.
+The default context rules derive from FeGenie, with additions for the other
+families in Efesto. A library-local `operon_rules.json` selects custom rules.
 
-With coordinates, neighboring hits are grouped by base-pair separation and,
-optionally, strand. Named systems can use tighter rule-specific gaps than the
-global `--max_bp_gap`.
+Rules can require distinct components, allow specified single-gene matches or
+use context to assign a category. Repeated copies of one model do not replace
+different required components. Applicable sequence checks, such as Cyc2 length
+and heme motifs, also affect retention. See [context rules](operon_rules.md).
 
-The default context engine derives from FeGenie with Efesto additions. A
-library-local `operon_rules.json` selects the configurable engine. These rules
-can remove matches or alter Mtr/Mto category assignments. In the default engine,
-each system is evaluated independently: one supported system does not exempt a
-neighboring incomplete system, and unrelated models do not supply category minima.
-The declared trusted-lone exceptions remain available for siderophore transport.
-Existing per-protein
-checks, including Cyc2 length/motif requirements, still apply.
+`--all_results` bypasses context and second-pass sequence filters.
+`--catalog_mode` bypasses neighborhood count requirements in the default engine
+but keeps per-protein sequence checks. Search thresholds apply in both modes.
 
-The [context reference](operon_rules.md) describes modes and requirements.
-A minimum count refers to distinct models and does not establish a complete or
-active biological system.
+## Optional annotations and context
 
-## 4. Optionally recover flagged candidates
+Matching eggNOG annotations can recover a first-pass rejected candidate when its
+model is marked for confirmation. This applies to that candidate set, rather
+than to every protein. Supply `--eggnog_annotations`, or use `--run_eggnog` with
+an installed mapper and reference database.
 
-Only hits on `needs_confirmation` models that failed the first-pass filters enter
-the eggNOG rescue set. Informative matching name/KO evidence can recover a
-candidate as a singleton. Candidates without matching informative evidence remain
-excluded. Supplying a whole-proteome annotation file does not check every retained
-hit automatically.
+UniOP adds predicted operon membership and available pair probabilities.
+antiSMASH GFF3 inputs add overlaps with siderophore/metallophore regions.
+These observations do not change hit retention.
 
-`Efesto-confirmation-candidates.tsv` reports both recovered and unretained
-candidates. It is not an additional annotation count table.
+## Results
 
-## 5. Report optional evidence separately
+- `Efesto-results-long.tsv`: one row per retained protein.
+- `Efesto-filter-decisions.tsv`: selected candidates, filter outcomes and any rescue.
+- `Efesto-context-evidence.tsv`: observed components and neighborhood requirements.
+- Heatmap matrices: retained cluster counts and optional coverage summaries.
+- FASTA/GFF3 exports: retained sequences and available coordinates.
 
-| Analysis | Added observations | Changes retention? |
-|---|---|---|
-| UniOP | Operon membership and available pair probabilities | No |
-| antiSMASH inputs | Qualifying siderophore/metallophore region overlaps | No |
-| Foldseek | Candidate reference target, match statistics and label comparison | No |
-| Phobius and optional motif comparison | Predictions and consistency with model expectations | No |
+Evidence is reported separately, without a combined confidence score. A family
+match or a satisfied neighborhood rule does not demonstrate pathway activity.
+See [evidence and decisions](evidence.md), [output files](output_formats.md) and
+[interpretation](interpretation.md).
 
-Tool applicability and availability are explicit. A missing result is not support
-or a demonstrated contradiction. Optional Phobius/motif reporting is separate
-from sequence checks already used in the filtering stage.
-
-See [evidence and decisions](evidence.md) for worked MtrA/LanM, SUF and singleton
-examples, and [output files](output_formats.md) for the exact tables.
-`Efesto-filter-decisions.tsv` records the actual filter actions on selected HMM
-candidates, including exclusions and the final outcome after any eggNOG rescue.
-It starts after HMM acceptance and best-hit selection, so subthreshold matches
-and competing models for the same ORF are not included.
-`Efesto-context-evidence.tsv` describes retained neighborhoods and their rule
-observations; it is not the execution trace.
-
-## Resource use
-
-At most two HMM searches overlap by default. `--threads` and `--hmm_threads` can
-reduce concurrency; they do not define a hard RAM limit. Gene prediction has its
-own worker allocation. See [performance](performance.md).
+Use `efesto plot --input efesto_out/` to create heatmaps from a completed run.
+[Resource settings](performance.md) control concurrent searches and CPU use.

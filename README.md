@@ -7,7 +7,7 @@
 Efesto integrates profile HMMs from multiple databases and published collections
 to annotate metal-related genes in genomes, metagenomes and gene catalogs. It
 combines protein-family searches with genomic-context filtering and reports
-optional annotation, operon, BGC, structure and topology evidence separately.
+optional eggNOG annotations, operon predictions and BGC context separately.
 
 **[Documentation](https://l-gallucci.github.io/Efesto/)** ·
 [Installation](docs/installation.md) · [Workflows](docs/workflows.md) ·
@@ -57,12 +57,21 @@ threshold type and the individual annotation/context observations.
 See the [output reference](docs/output_formats.md).
 
 HMM thresholds, context filters and applicable eggNOG rescue decide retention.
-Optional UniOP, BGC, structure and topology observations are reported separately.
+UniOP and BGC observations are reported separately.
 Read [how the pipeline works](docs/pipeline.md) and the
-[worked evidence examples](docs/evidence.md#worked-examples).
+[evidence guide](docs/evidence.md).
 
 A hit indicates family-related genetic potential, not measured expression, metal
 specificity, pathway activity or resistance. See [interpretation](docs/interpretation.md).
+
+## Figures
+
+```bash
+efesto plot --input efesto_out/ --out figures/ --type static --format pdf
+```
+
+The command uses the completed run's matrices; see [visualisation](docs/visualisation.md)
+for interactive HTML, normalization and figure units.
 
 ## HMM library
 
@@ -75,8 +84,11 @@ collections, are distinguished from original providers in the source records.
 See the [catalog and sources](docs/hmm_library.md#sources) and
 [references](docs/references.md).
 
-The website generates current counts from the registry. Active and experimental
-profiles run by default, while deprecated profiles are skipped.
+<!-- catalog-counts:start -->
+**505 enabled HMM profiles across 53 functional categories**, integrating eight source collections and import channels.
+<!-- catalog-counts:end -->
+
+Active and experimental profiles run by default; deprecated profiles are skipped.
 Each [source page](docs/hmm_library.md#sources) lists its contribution and changes
 made in Efesto; unchanged models refer to the original provider.
 

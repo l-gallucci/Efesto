@@ -7,7 +7,7 @@
 Efesto integrates profile HMMs from multiple databases and published collections
 to annotate metal-related genes in genomes, metagenomes and gene catalogs. It
 combines protein-family searches with genomic-context filtering and reports
-optional annotation, operon, BGC, structure and topology evidence separately.
+optional eggNOG annotations, operon predictions and BGC context separately.
 
 ## Start here
 
@@ -27,7 +27,7 @@ from original providers and retain model-specific provenance and cutoffs.
 FeGenie also provides the basis of the default context engine, with
 Efesto-specific changes; see [pipeline](pipeline.md) and [references](references.md).
 
-{{catalog_summary}}
+{{catalog_headline}}
 
 Registered `active` and `experimental` profiles are enabled in ordinary runs;
 deprecated profiles are skipped. See the [current catalog](hmm_library.md) for
@@ -72,7 +72,7 @@ See [installation](installation.md) and [workflows](workflows.md).
 
 The [pipeline](pipeline.md) explains which checks decide retention. The
 [evidence guide](evidence.md) shows how to read individual observations, with
-MtrA/LanM and SUF examples. Tool results and missing data remain separate.
+examples of neighborhood requirements. Missing data are identified separately.
 
 A family hit supports genetic potential. It does not demonstrate expression,
 metal specificity for every homolog, a complete pathway or a resistance phenotype.

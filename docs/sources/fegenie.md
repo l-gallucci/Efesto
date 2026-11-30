@@ -2,44 +2,40 @@
 
 [Garber et al. (2020)](https://doi.org/10.3389/fmicb.2020.00037) · [Original collection](https://github.com/Arkadiy-Garber/FeGenie)
 
-FeGenie contributes profiles for iron redox, acquisition, heme handling,
-siderophores, storage, regulation and magnetosomes, plus the basis of Efesto's
-default genomic-context rules. Imported HMM parameters and published cutoffs
-are retained unless a change is listed below. Refer to FeGenie for their construction.
+FeGenie contributes iron-related HMMs and the basis of the default genomic-context
+rules. Its profiles cover iron oxidation and reduction, acquisition, siderophores,
+heme handling, storage, regulation and magnetosome formation. Refer to FeGenie
+for construction and thresholds of unchanged models.
 
 {{source_summary_fegenie}}
 
-## Changes in Efesto
+## Functional assignments
 
-| Profiles | Treatment |
+| Families | Scope and Efesto category |
 |---|---|
-| MtrA / MtoA | Original FeGenie profiles and 140-bit cutoffs. MtoA retains the source MtoA/PioA scope. |
-| CymA | Replaced by an [Efesto-built profile](curated.md), marked experimental. |
-| IsdG family 3; NRPS group 2 | Original profiles retained as experimental for long architecture or complementary alignment coverage. |
-| ABC ATPase groups `FecE-PvuE-…-RhtA` and `FpuC-FhuC-…-HatC-ATPase`; `LbtU-LbtB-legiobactin_receptor` | Excluded in favor of overlapping FeGenie profiles. The ATPase replacements include FpuCD…, FpuD… and FbpC; the LbtU replacement is `LbtU_LbtB-legiobactin_receptor_2`. |
-| AsbD / MbtC | Original entries excluded; K24111 / K04790 imported through [Tabuteau et al.](tabuteau.md) are retained. |
-| VabE-specific entry | Excluded at its original 10000-bit cutoff. [TIGR02275.1](ncbifam.md) supplies DHB-ligase family evidence, not an exclusive vanchrobactin assignment. |
-| Profile labeled FpvI | Mislabeled numerical duplicate of FpvH removed; FpvH retained. |
-| PF16525-MHB | Replaced by an official source revision imported through [InterPro](interpro.md). |
+| MtrA / MtoA | Electron-transfer families. MtoA also targets PioA, following the FeGenie family definition; context informs iron-redox assignments. |
+| IroB | Salmochelin biosynthesis; `Siderophore-Synthesis` |
+| IroC, EntS, PvsC, PvdR/T | Siderophore-associated export; `Siderophore-Export` |
+| PchH/I | Transport-associated components; `Siderophore-Transport` |
+| BesA, IroD/VabH, IroE, FpvG/H, ViuB | Siderophore processing or iron release; `Siderophore-Utilization` |
+| YqjH | Reduction of ferric chelates, including nonsiderophore substrates; `IronAcquisition-IronRelease` |
+| PF06276 | Shared FhuF/NIS-related domain; `Siderophore-FunctionUnresolved` |
+| PchR / PvdS | Siderophore-associated regulation; `Iron-Regulation` |
+| GACE families | Candidate system components requiring neighborhood-level interpretation |
 
-FbpB family 2, IsdG family 2, IsdI, IroC and GACE_1843/1844/1847 are retained
-with their original HMMs and source thresholds. GACE matches describe candidate
-system components and require system-level interpretation.
+A shared biosynthetic enzyme or transporter does not identify a unique ligand.
+See the [siderophore metadata](../../hmm_library/siderophore_metadata.tsv) for
+family scope and [context rules](../operon_rules.md) for neighborhood requirements.
 
-## Functional labels
+## Model changes in Efesto
 
-| Profiles | Efesto category |
+| Models | Change |
 |---|---|
-| IroB | `Siderophore-Synthesis` |
-| IroC, EntS, PvsC, PvdR/T | `Siderophore-Export` |
-| PchH/I | `Siderophore-Transport` |
-| BesA, IroD/VabH, IroE, FpvG/H, ViuB | `Siderophore-Utilization` |
-| YqjH | `IronAcquisition-IronRelease`, covering ferric chelates beyond siderophores |
-| PF06276 | `Siderophore-FunctionUnresolved`; experimental shared FhuF/NIS-related domain |
-| PchR / PvdS | `Iron-Regulation` |
+| CymA | Uses an [Efesto-built experimental profile](curated.md) for a multifunctional respiratory family. |
+| Two broad ABC ATPase groups and the first LbtU/LbtB profile | Overlapping entries omitted; other FeGenie profiles cover these families. |
+| AsbD / MbtC | Uses K24111 / K04790 imported through [Tabuteau et al.](tabuteau.md). |
+| VabE-specific entry | Replaced by [TIGR02275.1](ncbifam.md), representing the broader DHB-ligase family. |
+| Entry labeled FpvI | Duplicate removed; the corresponding FpvH profile is present. |
+| PF16525 | Uses Pfam PF16525.11 imported through [InterPro](interpro.md). |
 
-Full model identifiers, references and previous/current assignments are in the
-[siderophore metadata](../../hmm_library/siderophore_metadata.tsv) and
-[reclassification table](../../hmm_library/siderophore_reclassification.tsv).
-A shared biosynthetic or transport family does not identify a unique ligand.
-For pathway filtering, see [genomic-context rules](../operon_rules.md).
+{{source_models_fegenie}}

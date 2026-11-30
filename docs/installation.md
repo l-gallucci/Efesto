@@ -60,12 +60,10 @@ remain separate installations.
 | Operon prediction | UniOP and its dependencies | `--operon_prediction` |
 | Existing eggNOG annotations | Matching query IDs in an annotations file | `--eggnog_annotations` |
 | Run eggNOG-mapper | eggNOG-mapper and a downloaded reference database | `--run_eggnog` |
-| Topology checks | Phobius, installed under its license | `--topology_check` |
-| Structural checks | Foldseek, ProstT5 weights and a curated reference database | `--run_struct_confirmation` |
 | BGC context | Previously generated antiSMASH GFF3 | `--bgc_dir` |
-| Heatmap figures | R packages in `environment.yml` | Plotting script |
+| Heatmap figures | R and plotting packages; Pandoc for HTML | `efesto plot` |
 
-Efesto does not download the large eggNOG or structure databases automatically.
+Efesto does not download the eggNOG database automatically.
 Use `efesto checkenv` to inspect installed tools and optional dependencies.
 
 ## UniOP
@@ -93,8 +91,7 @@ efesto --faa_dir proteins/ --gff_dir gff/ --out efesto_out \
 ```
 
 For internal eggNOG-mapper execution, install it in a compatible environment and
-supply `--eggnog_db_dir`. Structural checks additionally require a curated
-Foldseek reference database and ProstT5 weights; topology checks require Phobius.
+supply `--eggnog_db_dir`.
 See the [command reference](command-reference.md) for paths and options and
 [separate evidence](evidence.md) for the scope of each check.
 
