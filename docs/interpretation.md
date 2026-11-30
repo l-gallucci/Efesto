@@ -41,23 +41,11 @@ distinct model families was observed. It does not mean every SUF component exist
 For MtrA plus LanM hits, LanM does not supply a missing Mtr component. See
 [worked examples](evidence.md#worked-examples).
 
-## Specific limitations
+## Model-specific scope
 
-| Case | Interpretation |
-|---|---|
-| Fe-S assembly profiles | Cofactor-biogenesis potential, not proof of iron respiration or stress |
-| SufE-related domain | May match CsdE; inspect orthology and genomic context |
-| CbcL | Inner-membrane electron transfer associated with low-potential Fe(III) respiration in the reference organism; not a terminal reductase |
-| MtrA / MtoA | Related multiheme families; use partner proteins and context to interpret pathway role and direction |
-| CymA | Multifunctional respiratory component; not an Fe-specific terminal reductase |
-| DA_402 | Candidate electron-transfer family; functional scope remains provisional |
-| ImoA | Deprecated in this library; native Fe(II) oxidation not established by the cited evidence |
-| TupA NF041772 | Known characterized references fall below GA; negative detection is not absence of W uptake |
-| LanM / LanD | Lanthanide binding and handling, not a complete uptake system |
-| Siderophore families | See the [complete scope table](siderophores.md); shared domains and generic transporters need pathway-specific evidence |
-| PF06276 | Shared by FhuF reductases and NIS biosynthetic enzymes; the match alone does not resolve the reaction |
-| Cnt families | Opine-type metallophore potential; not a unique product or metal assignment |
-| MbnA/B/C | Predicted biosynthetic potential; the short precursor may be missed by gene calling |
+Use the [source pages](hmm_library.md#sources) for family-specific interpretation
+limits, exclusions and changes made in Efesto. Shared domains and transport
+components require the appropriate partner genes and genomic context.
 
 ## Comparisons and publication
 

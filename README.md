@@ -77,7 +77,8 @@ See the [catalog and sources](docs/hmm_library.md#sources) and
 
 The website generates current counts from the registry. Active and experimental
 profiles run by default, while deprecated profiles are skipped.
-See [model scope and provenance](docs/hmm_library_curation.md).
+Each [source page](docs/hmm_library.md#sources) lists its contribution and changes
+made in Efesto; unchanged models refer to the original provider.
 
 ## Integration and provenance
 
@@ -93,11 +94,7 @@ Combining sources does not by itself establish higher annotation accuracy.
 See [pipeline](docs/pipeline.md) and [performance](docs/performance.md) for filtering
 and resource use.
 
-## Scope and model changes compared with FeGenie
-
-The [source and workflow comparison](docs/comparison.md) describes model changes relative to FeGenie,
-the combined metal/metalloid scope, source contributions, imported and
-Efesto-built profiles, categories, thresholds and evidence reporting.
+## Benchmarks
 
 A matched-library benchmark (**3–4 November 2026, before v1.0.0**) used
 37,633 proteins and 191 original FeGenie HMMs. Efesto took **38.0 s / 562.8 MiB**
@@ -105,7 +102,7 @@ sampled peak RSS, versus **182.7 s / 886.4 MiB** for FeGenie; all 1,910 paired
 HMMER tables contained identical hit rows. Each program was measured once,
 including FeGenie's built-in BLAST searches and waits. These results characterize
 runtime and memory for the tested configurations. See [benchmark methods and
-results](docs/comparison.md#performance-comparisons).
+results](docs/benchmarks.md#performance-comparisons).
 
 ## Cite and license
 
@@ -122,12 +119,8 @@ Efesto is not affiliated with the original FeGenie authors.
 
 Imported profiles, reference data and external tools retain their original
 conditions. Each HMM is linked to its source terms in
-[model_licenses.tsv](hmm_library/model_licenses.tsv); the six explicitly listed
+[model_licenses.tsv](hmm_library/model_licenses.tsv); the four explicitly listed
 [Efesto rebuilt profiles](hmm_library/LICENSES.md) use CC BY-SA 4.0 on
 Efesto-owned contributions. Unspecified or unresolved redistribution terms
 remain flagged; citation does not replace permission. See
 [Third-party sources and conditions of use](THIRD_PARTY_NOTICES.md).
-
-Siderophore synthesis, uptake, export and utilization profiles are described in
-the [siderophore and metallophore guide](docs/siderophores.md), including
-shared-family limits and a complete source-annotated model table.

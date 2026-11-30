@@ -38,7 +38,7 @@ establish genomic proximity.
 Active and experimental profiles are enabled unless category selection removes
 them. Profiles whose registry status starts with `deprecated` or `inactive` are
 excluded. Experimental profiles have model-specific interpretation notes in the
-[catalog and scope guide](hmm_library_curation.md).
+[catalog and scope guide](hmm_library.md).
 
 Each search uses a positive model-specific full-sequence cutoff where available.
 Otherwise the generic bitscore floor defaults to **30**. The E-value limit defaults

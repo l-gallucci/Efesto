@@ -49,4 +49,4 @@ a complete system must not be inferred by counting duplicate copies of one compo
 Review biological specificity, aliases, real sequence controls and model
 competition before deployment. Similar HMM consensus sequences identify a
 redundancy candidate, not proof that models are functionally interchangeable.
-See [curation](hmm_library_curation.md).
+See [curation](hmm_library.md).

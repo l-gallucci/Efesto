@@ -6,23 +6,20 @@ The runtime provenance table and registry identify the relevant model sources.
 
 If you use Efesto, cite all of the following that apply:
 
-**FeGenie** (iron cycling HMMs and operon logic):
-> Garber AI et al. (2020) *FeGenie: A Comprehensive Tool for the Identification of Iron Genes and Iron Gene Neighborhoods.* Front. Microbiol. 11:37. [doi:10.3389/fmicb.2020.00037](https://doi.org/10.3389/fmicb.2020.00037)
+## Model sources
 
-**MetHMMDB** (metal resistance gene HMMs):
-> Ciuchcinski K, Dziurzynski M (2025) *Fast and accurate detection of metal resistance genes using MetHMMDb.* bioRxiv. [doi:10.1101/2024.12.26.629440](https://doi.org/10.1101/2024.12.26.629440)
+Construction references and Efesto-specific changes are listed on each source page:
 
-**Tabuteau et al.** (additional iron acquisition HMMs):
-> Tabuteau S et al. (2025) *Metagenomic profiling and genome-centric analysis reveal iron acquisition systems in cheese-associated bacteria and fungi.* Environmental Microbiology 27(12):e70218. [doi:10.1111/1462-2920.70218](https://doi.org/10.1111/1462-2920.70218)
+- [FeGenie](sources/fegenie.md)
+- [MetHMMDB](sources/methmmdb.md)
+- [Tabuteau et al. and KOfam-derived profiles](sources/tabuteau.md)
+- [MnOxGeneTool](sources/mnoxgenetool.md)
+- [NCBI protein family models and TIGRFAMs](sources/ncbifam.md)
+- [Pfam](sources/pfam.md)
+- [InterPro imports](sources/interpro.md)
+- [Efesto-built profiles and functional references](sources/curated.md)
 
-**KOfam** (KEGG Ortholog HMMs used in Tabuteau et al.):
-> Aramaki T et al. (2020) *KofamKOALA: KEGG Ortholog assignment based on profile HMM and adaptive score threshold.* Bioinformatics 36:2251–2252. [doi:10.1093/bioinformatics/btz859](https://doi.org/10.1093/bioinformatics/btz859)
-
-**NCBI Protein Family Models** (NF* HMMs):
-> Li W et al. (2021) *RefSeq: expanding the Prokaryotic Genome Annotation Pipeline reach with protein family model curation.* Nucleic Acids Research 49:D1020–D1028. [doi:10.1093/nar/gkaa1105](https://doi.org/10.1093/nar/gkaa1105)
-
-**MnOxGeneTool** (manganese oxidation HMMs):
-> Wang Y et al. (2025) *MnOxGeneTool: a tool for identifying manganese oxidation genes in (meta)genomes.* Environmental Science & Technology. [doi:10.1021/acs.est.5c01235](https://doi.org/10.1021/acs.est.5c01235)
+## Optional tools
 
 **UniOP** (operon prediction, if using `--operon_prediction`):
 > Su H, Zhang R, Söding J (2024) *UniOP: a universal operon prediction for high-throughput prokaryotic (meta-)genomic data using intergenic distance.* bioRxiv. [doi:10.1101/2024.11.11.623000](https://doi.org/10.1101/2024.11.11.623000)

@@ -19,12 +19,20 @@ DOCS = ROOT / 'docs'
 GENERATED = {'architecture.md': ROOT / 'ARCHITECTURE.md',
              'third-party-notices.md': ROOT / 'THIRD_PARTY_NOTICES.md'}
 LINK = re.compile(r'(!?\[[^\]]*\]\()([^\s)]+)([^)]*\))')
-EXPANSION = (
-    'lanM_NF053806', 'lanD_PF41493',
-    'wtpA_TIGR03730', 'wtpB_NF040839', 'wtpC_NF040840',
-    'tupA_NF041772', 'tupB_NF041773', 'tupC_NF041774',
-    'mbnA_TIGR04071', 'mbnB_TIGR04159', 'mbnC_TIGR04160',
-)
+SOURCE_NAMES = {
+    'fegenie': 'FeGenie', 'methmmdb': 'MetHMMDB',
+    'tabuteau': 'Tabuteau et al.', 'mnoxgenetool': 'MnOxGeneTool',
+    'ncbifam': 'NCBI protein families / TIGRFAMs', 'pfam': 'Pfam',
+    'interpro': 'InterPro imports', 'curated': 'Efesto-built profiles',
+}
+LEGACY_PAGES = {
+    'hmm_library_curation': 'hmm_library/',
+    'hmm_expansion_biological_rationale': 'hmm_library/',
+    'siderophores': 'hmm_library/',
+    'iron_sulfur_assembly': 'sources/ncbifam/',
+    'metal_expansion': 'sources/ncbifam/',
+    'comparison': 'benchmarks/',
+}
 
 
 def enabled(row):
@@ -60,70 +68,40 @@ def catalog_fragments():
     )
     def count_table(field, title):
         groups = sorted({r[field] for r in rows})
+        def label(group):
+            if field == 'source':
+                return f"[{SOURCE_NAMES[group]}](sources/{group}.md)"
+            return group
         return table([title, 'Registered', 'Enabled', 'Experimental', 'Excluded'], [
-            (group, sum(r[field] == group for r in rows),
+            (label(group), sum(r[field] == group for r in rows),
              sum(r[field] == group and enabled(r) for r in rows),
              sum(r[field] == group and r['status'] == 'experimental' for r in rows),
              sum(r[field] == group and not enabled(r) for r in rows)) for group in groups
         ])
-    def model_table(selected, cutoff_source):
-        return table(['Model (filename stem)', 'Accession', 'NSEQ', 'Cutoff (bits)', 'Cutoff source', 'Status'], [
-            (f"`{r['stem']}`", r['acc'] or '—', r['nseq'], r['cutoff'], cutoff_source, r['status']) for r in selected
-        ])
-    def source_decision_table():
-        inclusion_notes = {
-            'curated': 'Efesto-built redox-family profiles; CymA is experimental.',
-            'fegenie': 'Iron-related families; imported scoring parameters preserved.',
-            'interpro': 'Heme, siderophore and magnetosome families.',
-            'methmmdb': 'Broader metal acquisition, homeostasis and resistance.',
-            'mnoxgenetool': 'Published Mn-oxidation subclades, including sparse-seed exceptions.',
-            'ncbifam': 'Official metal-related/cofactor families; TupA remains experimental.',
-            'pfam': 'Relevant domain/family evidence, with specificity limits.',
-            'tabuteau': 'Acquisition and siderophore/metallophore biosynthetic families.',
-        }
-        exclusion_notes = {
-            'deprecated_nseq_insufficient': 'low-seed criterion',
-            'deprecated_dedup_lower_coverage': 'overlapping variants',
-            'deprecated_dedup_sequence_cluster': 'sequence redundancy',
-            'deprecated_category_mismatch': 'category mismatch',
-            'deprecated_misassigned_duplicate': 'mislabeled duplicate',
-            'deprecated_out_of_scope': 'outside scope',
-            'deprecated_no_direct_iron_evidence': 'no direct native iron-oxidation evidence',
-        }
-        result = []
-        for source in sorted({r['source'] for r in rows}):
-            group = [r for r in rows if r['source'] == source]
-            excluded = Counter(r['status'] for r in group if not enabled(r))
-            reasons = '; '.join(
-                f"{count} {exclusion_notes.get(status, status)}"
-                for status, count in sorted(excluded.items())
-            ) or 'None among imported entries.'
-            result.append((source, sum(enabled(r) for r in group),
-                           inclusion_notes.get(source, 'See per-model provenance.'),
-                           sum(excluded.values()), reasons))
-        return table(['Source label', 'Enabled', 'Why included', 'Excluded', 'Why excluded'], result)
-
     with (ROOT / 'hmm_library/siderophore_metadata.tsv').open(newline='') as handle:
-        siderophores = list(csv.DictReader(handle, delimiter='\t'))
+        scope = list(csv.DictReader(handle, delimiter='\t'))
     by_stem = {r['stem']: r for r in rows}
     if any(r['category'] != by_stem[r['stem']]['category'] or
-           r['status'] != by_stem[r['stem']]['status'] for r in siderophores):
+           r['status'] != by_stem[r['stem']]['status'] for r in scope):
         raise ValueError('Siderophore metadata differs from registry')
-    return {
+    fragments = {
         'catalog_summary': summary,
-        'siderophore_table': table(
-            ['Model', 'Source', 'Category', 'Status', 'Interpretation', 'References'],
-            [(f"`{r['stem']}`", r['source'], r['category'], r['status'],
-              r['interpretation'], '; '.join(f'[source {i+1}]({url})' for i, url in
-                                            enumerate(r['functional_reference'].split(';')) if url))
-             for r in sorted(siderophores, key=lambda r: (r['category'], r['stem']))]),
         'category_table': count_table('category', 'Category'),
-        'source_table': count_table('source', 'Source label'),
-        'source_decision_table': source_decision_table(),
-        'curated_table': model_table(sorted((r for r in rows if r['source'] == 'curated'), key=lambda r: r['stem']), 'Efesto-selected'),
-        'fes_table': model_table(sorted((r for r in rows if r['category'] == 'IronSulfur-Assembly'), key=lambda r: r['stem']), 'Source HMM GA (sequence)'),
-        'expansion_table': model_table([by_stem[stem] for stem in EXPANSION], 'Source HMM GA (sequence)'),
+        'source_table': count_table('source', 'Source'),
+        'curated_table': table(['Profile', 'NSEQ', 'Cutoff (bits)', 'Status'], [
+            (f"`{r['stem']}`", r['nseq'], r['cutoff'], r['status'])
+            for r in sorted(rows, key=lambda r: r['stem']) if r['source'] == 'curated'
+        ]),
     }
+    for source in SOURCE_NAMES:
+        group = [r for r in rows if r['source'] == source]
+        searched = sum(enabled(r) for r in group)
+        experimental = sum(r['status'] == 'experimental' for r in group)
+        fragments['source_summary_' + source] = (
+            f"Bundled subset: **{len(group)} profiles**, **{searched} enabled** "
+            f"({experimental} experimental), **{len(group) - searched} excluded**."
+        )
+    return fragments
 
 
 def on_files(files, config):
@@ -183,3 +161,23 @@ def on_page_markdown(markdown, page, config, files):
 
     parts = re.split(r'(^```[^\n]*\n.*?^```\s*$)', markdown, flags=re.MULTILINE | re.DOTALL)
     return ''.join(part if part.startswith('```') else LINK.sub(rewrite, part) for part in parts)
+
+
+def on_post_build(config):
+    """Keep published model-guide URLs working after source-page consolidation."""
+    import html
+    import json
+    for old, destination in LEGACY_PAGES.items():
+        target = '../' + destination
+        canonical = config['site_url'].rstrip('/') + '/' + destination
+        output = Path(config['site_dir']) / old / 'index.html'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(
+            '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+            '<title>Efesto documentation</title>'
+            f'<link rel="canonical" href="{html.escape(canonical, quote=True)}">'
+            f'<meta http-equiv="refresh" content="0;url={html.escape(target, quote=True)}">'
+            '</head><body>'
+            f'<a href="{html.escape(target, quote=True)}">Open the current documentation</a>'
+            f'<script>location.replace({json.dumps(target)} + location.hash);</script>'
+            '</body></html>', encoding='utf-8')

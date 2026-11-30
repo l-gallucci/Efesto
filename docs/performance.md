@@ -4,7 +4,7 @@ Efesto limits concurrent HMM searches and uses a bounded job queue to reduce
 peak memory use. This page explains the default scheduling behavior and how
 thread settings affect resource use.
 
-For measured wall time and memory, see the [benchmarks](comparison.md#performance-comparisons):
+For measured wall time and memory, see the [benchmarks](benchmarks.md#performance-comparisons):
 matched-library and full-library comparisons with FeGenie, and a comparison of
 Efesto search-scheduling configurations.
 

@@ -33,7 +33,7 @@ by default. `category_basis: context` instead uses the stable neighborhood group
 for the bundled reclassified siderophore models. The supplied siderophore count
 rules declare this explicitly; changing a biological label therefore does not
 silently change their retention policy. The context-evidence output records the
-basis used. See [siderophore roles](siderophores.md#functional-labels-and-neighborhood-rules).
+basis used. See [siderophore roles](hmm_library.md#categories-and-selectors).
 
 | Rule | Condition |
 |---|---|

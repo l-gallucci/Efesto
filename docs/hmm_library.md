@@ -1,98 +1,67 @@
 # HMM library
 
-Efesto combines profiles from FeGenie, MetHMMDB, MnOxGeneTool, Tabuteau et al.,
-Pfam and NCBI protein family models, alongside profiles built for Efesto.
-Shared categories and runtime tables allow these sources to be searched in one
-workflow. Per-model records preserve their origins, references and search cutoffs;
-a shared category does not make the profiles functionally interchangeable.
-See [source citations](references.md) and [curation and provenance](hmm_library_curation.md).
+Efesto combines published HMM collections and profiles built for the tool.
+Each model retains its import source, accession, status, threshold and references.
+A shared category does not make models functionally interchangeable.
 
 {{catalog_summary}}
 
-Counts below are generated from `hmm_registry.tsv` during the website build.
-They describe the source revision used to build this site, which may differ from
-an older installed checkout.
-
-## Runtime status
-
-| Registry status | Ordinary run |
-|---|---|
-| `active` | Enabled unless removed by category selection |
-| `experimental` | Enabled, with model-specific interpretation limitations |
-| `deprecated*` / `inactive*` | Excluded before search |
-
-## Categories
-
-Names distinguish acquisition, homeostasis, regulation, resistance and other
-processes. Shared-substrate and unresolved categories retain that uncertainty.
-A category name does not establish a measured phenotype.
-
-{{category_table}}
-
 ## Sources
+
+Each source page describes its contribution and changes made in Efesto.
+Construction details for unchanged imports remain with the original provider.
+Counts describe the imported subset, not the complete upstream database.
 
 {{source_table}}
 
-Source labels record the import channel as well as the original family database.
-Check each registry row and its reference; for example, an InterPro import may
-contain a Pfam or NCBIfam model. Functional scope and references are recorded
-for each profile.
+## Status and thresholds
 
-The [per-model license/source table](../hmm_library/model_licenses.tsv) records
-the original provider, identified terms and unresolved conditions for every
-registered profile. See [HMM license scope](../hmm_library/LICENSES.md) and
-[third-party notices](third-party-notices.md); runtime status does not
-change the redistribution terms of bundled files.
+| Status | Ordinary run |
+|---|---|
+| `active` | Enabled, subject to category selection |
+| `experimental` | Enabled; source-specific interpretation limits apply |
+| `deprecated*` / `inactive*` | Excluded before search |
 
-## Selectors
+### Thresholds
 
-Examples: `--annotate Fe Cu Zn`, `--annotate Ln W`, or an exact canonical category
-such as `Metallophore-Synthesis`. `all` is the default. See the complete valid
-list in the [command reference](command-reference.md).
+| Model origin | Full-sequence cutoff |
+|---|---|
+| Direct Pfam/NCBIfam/TIGRFAM and enabled member-database imports through InterPro | GA from the source HMM; not estimated de novo |
+| Models imported through other published collections | Collection-supplied operating cutoff, when available; it can differ from embedded GA |
+| Efesto-built profiles | Efesto-selected operating threshold |
+| No positive model-specific cutoff | Generic floor, 30 bits by default |
 
-- `Ln` selects LanM/LanD homeostasis profiles.
-- `W` includes Tup and shared Mo/W families; `Mo` also includes shared Mo/W.
-- `metallophores` includes metallophore and siderophore synthesis categories.
-- Resistance-specific selectors preserve their resistance meaning.
+The E-value gate also applies (default `1e-5`). Where an HMM has separate sequence
+and domain GA values, Efesto's runtime cutoff table uses the sequence value.
+A model name, number of training records or passing score alone does not establish
+a substrate, product or complete pathway.
 
-See [siderophores and metallophores](siderophores.md) for the complete profile
-table, shared-family limits and the distinction between synthesis, uptake, export
-and utilization.
+## Categories and selectors
 
-## Registry and search thresholds
+Categories distinguish acquisition, homeostasis, regulation, redox, synthesis and
+resistance. Siderophore roles distinguish synthesis, uptake-associated transport,
+export and utilization. Nutritional ferric-chelate reduction is recorded under
+`IronAcquisition-IronRelease`; unresolved shared domains retain that uncertainty.
 
-The registry records filename stem, model name/accession, category, source,
-status, cutoff, NSEQ, references and interpretation notes. Filename stems key the
-runtime maps; the HMM `NAME` can legitimately differ from that stem.
-`category_review_status` describes the supporting source or an unresolved
-category assignment.
+Examples: `--annotate Fe Cu Zn`, `--annotate Ln W`, or an exact canonical category.
+`all` is the default. `metallophores` includes siderophore/metallophore synthesis;
+resistance-specific selectors preserve their resistance meaning. See the
+[command reference](command-reference.md) for all selectors.
 
-The runtime reads full-sequence cutoffs from `HMM-bitcutoffs.txt`. A missing or
-nonpositive cutoff uses the generic bitscore floor, default 30; an E-value gate
-also applies. Keep registry, cutoff table, gene map and files synchronized.
-NSEQ is a count of training records, not independent experimental positives.
+{{category_table}}
 
-See [curation](hmm_library_curation.md), [functional scope](hmm_expansion_biological_rationale.md)
+## Model records
+
+[hmm_registry.tsv](../hmm_library/hmm_registry.tsv) contains full identifiers,
+accessions, NSEQ, sources, statuses, references and per-model notes.
+[HMM-bitcutoffs.txt](../hmm_library/HMM-bitcutoffs.txt) supplies runtime thresholds;
+[FeGenie-map.txt](../hmm_library/FeGenie-map.txt) supplies readable labels.
+[siderophore_metadata.tsv](../hmm_library/siderophore_metadata.tsv) records shared-family
+scope; [siderophore_reclassification.tsv](../hmm_library/siderophore_reclassification.tsv)
+maps previous and current output assignments.
+
+Import labels describe provenance, not a new license. See the
+[source-condition table](../hmm_library/model_licenses.tsv) and
+[third-party notices](third-party-notices.md).
+For use, see [interpretation](interpretation.md), [context rules](operon_rules.md)
 and [custom libraries](extending_the_library.md).
-
-## Cutoff provenance
-
-Direct imports of official Pfam and NCBIfam/TIGRFAM profiles, including enabled
-member-database profiles imported through InterPro, use the full-sequence GA
-value from the source HMM. These thresholds are inherited from the provider,
-not estimated de novo in Efesto. Profiles imported through another collection
-retain that collection’s operating cutoff, which can differ from the HMM GA;
-for example, FeGenie supplies 25.2 bits for the bundled PF06276.7 profile.
-
-Other published collections can supply cutoffs in external metadata.
-Efesto-built profiles use Efesto-selected operating thresholds.
-Profiles without a positive model-specific cutoff use the generic bitscore
-floor. See [curation and construction methods](hmm_library_curation.md#cutoff-provenance)
-for the distinction between these threshold sources.
-
-## Cutoff consistency
-
-The maintained `hmm_registry.tsv` records the authoritative curated model cutoffs.
-`HMM-bitcutoffs.txt` is the runtime table and must contain the same numeric values,
-without rounding or duplicate entries. Both files preserve the full numeric precision of model cutoffs. The
-cutoff source and model-specific interpretation notes are recorded in the registry.
