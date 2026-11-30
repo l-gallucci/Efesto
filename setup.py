@@ -20,7 +20,8 @@ class BuildWithLibrary(build_py):
         destination = Path(self.build_lib) / "efesto" / "data"
         library = ROOT / "hmm_library"
         sources = [p for p in library.iterdir()
-                   if p.is_file() and p.suffix in {".tsv", ".txt", ".md"}]
+                   if p.is_file() and p.suffix in {".tsv", ".txt", ".md"}
+                   and p.name != "category_aliases.tsv"]
         with (library / "hmm_registry.tsv").open(newline="") as handle:
             for row in csv.DictReader(handle, delimiter="\t"):
                 path = library / row["hmm_file"]

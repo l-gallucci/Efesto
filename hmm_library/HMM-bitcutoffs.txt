@@ -285,7 +285,6 @@ PF01475-Iron_dependent_repressor-fur_family	23.8
 PF02742-Iron_dependent_repressor-dtxR_family_metal_binding_domain	20.7
 PF04773_FecR	21.3
 PF09012_sub-FeoC_like_transcriptional_regulator	20.9
-Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620	50.0
 Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623	18.3
 Sid_PvdS_regulator_Paeruginosa_PA2426_180620	18.7
 Sid_YqjI_regulator_for_YqjH_P64588_Escherichia_coli_180606	20.0
@@ -299,7 +298,7 @@ FoxC	62.0
 FoxE	37.0
 FoxY	124.0
 FoxZ	150.0
-MtoA	520.0
+MtoA	140.0
 MtrB_TIGR03509	240.05
 sulfocyanin	45.4
 CymA	393.0
@@ -324,7 +323,7 @@ GACE_1844	59.6
 GACE_1845	56.1
 GACE_1846	52.7
 GACE_1847	140.2
-MtrA	580.0
+MtrA	140.0
 MtrC_TIGR03507	209.3
 Ndh2	40.0
 OmcF	83.7
@@ -393,3 +392,19 @@ tupC_NF041774	400.0
 mbnA_TIGR04071	24.0
 mbnB_TIGR04159	325.0
 mbnC_TIGR04160	185.0
+HemO_Heme_oxygenase_Neisseria_Meningitidis_PDB_1p3t	17.2
+HmoB_Heme_oxygenase_Bacillus_subtilis_subsp_spizizenii_str_W23_pdb_4fvc	171.9
+HupZ_Heme_binding_Group_A_Streptococcus_pdb_5esc	17.1
+Sid_AcsB_Achromobactin_siderophore_synthesis_Dickeya_chrysanthemi_AAL14564.1.txt-nr	33.8
+Sid_AcsF_Achromobactin_siderophore_synthesis_Pseudomonas_syringae_EPF66771.1.txt-nr	20.0
+Sid_MbtC_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216898.1.txt-nr	19.2
+Sid_MbtD_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216897.1.txt-nr	34.8
+Sid_MbtG_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216894.1.txt-nr	77.0
+Sid_MbtH_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216893.1.txt-nr	35.1
+Sid_MbtI_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NC_000962.3.txt-nr	66.0
+Sid_MbtJ_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_YP_177876.1.txt-nr	256.9
+Sid_RhbE_Rhizobactin_siderophore_biosynthesis_Rhizobium_meliloti_Q9Z3Q8.txt-nr	324.8
+Sid_VibD_Vibriobactin_siderophore_biosynthesis_Vibrio_cholerae_AAD48884.1.txt-nr	20.0
+Sid_ViuB_Vibriobactin_siderophore_transport_utilization_protein_Vibrio_cholerae_A5F660.txt-nr	27.3
+Sid_EntD_enterobactin_synthesis_Ecoli	171.2
+DHB_AMP_lig_TIGR02275.1	723.55

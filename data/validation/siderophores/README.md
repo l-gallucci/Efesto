@@ -18,3 +18,10 @@ The IroB/KO K23725 pair has the same functional target but different HMMs and
 training sizes. Both are retained; they are not independent evidence of two
 biological pathway steps. Distinct-model neighborhood minima are contextual
 heuristics and do not establish a complete biosynthetic pathway.
+
+`dhb_ligase_references.faa` and `dhb_ligase_references.tsv` provide five
+accession-linked regression references for the imported TIGR02275.1 profile.
+At its unchanged source GA (723.55), the supplied VabE, EntE, DhbE and VibE
+records pass, while the supplied PchD record remains below threshold. This
+checks the stored threshold and reference behavior; it is not an independent
+accuracy benchmark or evidence of vanchrobactin specificity.

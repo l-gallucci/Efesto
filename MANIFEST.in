@@ -3,6 +3,7 @@ include pyproject.toml setup.py environment.yml setup.sh operon_rules.json mkdoc
 include MAINTAINING.rst
 recursive-include LICENSES *.txt *.md
 recursive-include hmm_library *.hmm *.tsv *.txt *.md
+exclude hmm_library/category_aliases.tsv
 prune hmm_library/_calibration
 prune hmm_library/_staging
 recursive-include assets *.png

@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+- Retain the original long IsdG family 3 and NRPS group 2 profiles as experimental
+  to preserve distinct architecture or alignment coverage. Import TIGR02275.1
+  with its source GA for the DHB-activating ligase family, including VabE relatives.
+
+- Restore the original FeGenie MtrA and MtoA profiles and their 140-bit source
+  cutoffs, including MtoA/PioA family coverage; synchronize model provenance,
+  source notices and documentation.
+
+- Retain the original IsdG family 2 profile and source cutoff for coverage of
+  truncated proteins. Remove the mislabeled FpvI duplicate of FpvH from the
+  distributed library and prevent its reimport; retain the FpvH profile.
+
+- Include the existing PchR and PvdS regulatory profiles in siderophore scope and
+  reclassification tables, retaining their Iron-Regulation category and active status.
+
+- Correct zero-true-positive F1 calculation in the legacy benchmark and add a
+  developer evaluator for exact, reviewed reference pairs with unknown labels excluded.
+
 - Export registry model status per hit and selected candidate, including experimental
   profiles and an explicit unknown status for libraries without that metadata.
 - Preserve provenance, exclusions, confirmation expectations and source notes when

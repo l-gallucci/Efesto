@@ -42,7 +42,7 @@ def check(wheel, sdist, smoke=False):
             rel = "hmm_library/" + row["hmm_file"]
             assert sha(whl.read("efesto/data/" + rel)) == sha(source(rel)), rel
         assert "efesto/decisions.py" in names
-        for name in ("HMM-bitcutoffs.txt", "FeGenie-map.txt", "category_aliases.tsv",
+        for name in ("HMM-bitcutoffs.txt", "FeGenie-map.txt",
                      "category_catalog.tsv", "category_curation.tsv", "siderophore_metadata.tsv", "siderophore_reclassification.tsv", "model_licenses.tsv",
                      "LICENSES.md"):
             rel = "hmm_library/" + name
@@ -65,6 +65,7 @@ def check(wheel, sdist, smoke=False):
         assert sum(n.endswith(".hmm") for n in names) == len(rows)
         assert sum(n.endswith(".hmm") for n in source_names) == len(rows)
         for name in names + source_names:
+            assert Path(name).name != "category_aliases.tsv", name
             assert not any(part in {"benchmark", "_calibration", "_staging", "transport_workflow"}
                            for part in Path(name).parts), name
         panel = json.loads(source("data/validation/metal_expansion/reference_expectations.json"))

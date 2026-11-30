@@ -34,8 +34,8 @@ def test_profile_bytes_thresholds_status_and_metadata_stay_consistent():
     cutoffs = read_cutoffs(LIB / 'HMM-bitcutoffs.txt')
     names = read_map(LIB / 'FeGenie-map.txt')
     metadata = list(csv.DictReader((LIB / 'siderophore_metadata.tsv').open(), delimiter='\t'))
-    assert len(metadata) == len({r['stem'] for r in metadata}) == len(BEFORE) == 236
-    assert len(CHANGED) == 15
+    assert len(metadata) == len({r['stem'] for r in metadata}) == len(BEFORE) == 239
+    assert len(CHANGED) == 16
     assert set(BEFORE) == {r['stem'] for r in metadata}
     for m in metadata:
         stem = m['stem']; row = REG[stem]; old = BEFORE[stem]
@@ -57,6 +57,34 @@ def test_irob_models_are_distinct_but_share_the_functional_target():
     assert (LIB / iro['hmm_file']).read_bytes() != (LIB / ko['hmm_file']).read_bytes()
     md = {r['stem']: r for r in csv.DictReader((LIB / 'siderophore_metadata.tsv').open(), delimiter='\t')}
     assert md[iro['stem']]['functional_overlap_group'] == md['K23725']['functional_overlap_group'] != ''
+
+
+def test_source_dhb_ligase_threshold_and_reference_scope(tmp_path):
+    exe = shutil.which('hmmsearch')
+    if not exe:
+        pytest.skip('HMMER is needed for the source-profile scope regression')
+    row = REG['DHB_AMP_lig_TIGR02275.1']
+    assert row['source'] == 'ncbifam'
+    assert row['acc'] == 'TIGR02275.1'
+    assert float(row['cutoff']) == 723.55
+    profile = LIB / row['hmm_file']
+    ga = next(line.split()[1:3] for line in profile.read_text().splitlines()
+              if line.startswith('GA '))
+    assert list(map(float, ga)) == [723.55, 723.55]
+    output = tmp_path / 'dhb.tbl'
+    subprocess.run([exe, '--cpu', '1', '--noali', '--cut_ga', '--tblout', str(output),
+                    str(profile), str(DATA / 'dhb_ligase_references.faa')],
+                   check=True, stdout=subprocess.DEVNULL)
+    accepted = {line.split()[0] for line in output.read_text().splitlines()
+                if line and not line.startswith('#') and float(line.split()[4]) <= 1e-5}
+    assert accepted == {'CAJ45636.1', 'P10378', 'P40871', 'O07899'}
+
+
+def test_distinct_architecture_profiles_are_searchable_with_experimental_status():
+    for stem in ('IsdG-heme-oxygenase_fam3-rep',
+                 'PvdDIJL-VabF-VibF-EntF-DhbF-MbtB-PchE-AngR_2'):
+        assert REG[stem]['source'] == 'fegenie'
+        assert REG[stem]['status'] == 'experimental'
 
 
 @pytest.mark.parametrize('selector', ['Fe', 'Fe-acquisition', 'Fe-metabolism'])
@@ -87,9 +115,15 @@ def test_default_and_supplied_json_context_retention_matches_prior_grouping():
         old = [dict(r, cat=BEFORE[r['hmm_stem']]['category']) if r['hmm_stem'] in BEFORE else dict(r) for r in new]
         for engine in engines:
             assert [r['orf'] for r in engine(new)] == [r['orf'] for r in engine(old)]
-    # Neither a new label nor an unresolved domain can bypass its former minimum.
+    # Labels preserve the former minimum and existing source exceptions.
     for s in CHANGED:
-        assert filter_cluster_fegenie([hit(s, REG[s]['category'])], _REPORT_ALL_PATTERNS) == []
+        new = filter_cluster_fegenie([hit(s, REG[s]['category'])], _REPORT_ALL_PATTERNS)
+        old = filter_cluster_fegenie([hit(s, BEFORE[s]['category'])], _REPORT_ALL_PATTERNS)
+        assert [r['orf'] for r in new] == [r['orf'] for r in old]
+        if s == 'IroC-salmochelin_transport-rep':
+            assert len(new) == 1  # Existing FeGenie report-single exception.
+        else:
+            assert new == []
 
 
 def test_custom_json_rule_can_address_the_reported_function_and_evidence_agrees():
@@ -178,3 +212,13 @@ def test_output_reclassification_table_matches_current_scope_and_previous_ids():
         assert row['interpretation'] == scope[stem]['interpretation']
     yqjh = next(r for r in mapping if r['stem'].startswith('Sid_YqjH_'))
     assert 'including siderophore utilization' in yqjh['interpretation']
+
+
+def test_siderophore_regulators_are_covered_without_recategorizing_as_synthesis():
+    mapped={r['stem']:r for r in csv.DictReader((LIB / 'siderophore_reclassification.tsv').open(), delimiter='\t')}
+    for prefix in ('Sid_PchR_', 'Sid_PvdS_'):
+        stem=next(s for s in REG if s.startswith(prefix))
+        assert mapped[stem]['category_previous']==mapped[stem]['category_current']=='Iron-Regulation'
+        assert mapped[stem]['status_current']=='active'
+        assert mapped[stem]['scope']=='regulation_associated'
+        assert stem in BEFORE

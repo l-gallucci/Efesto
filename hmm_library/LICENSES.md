@@ -10,11 +10,9 @@ license field does not grant permission.
 
 Copyright (c) 2026 Efesto contributors.
 
-Efesto-owned copyrightable contributions to the following six HMM profiles
+Efesto-owned copyrightable contributions to the following four HMM profiles
 are licensed under **Creative Commons Attribution-ShareAlike 4.0 International**:
 
-- `Iron-Reduction/MtrA.hmm`
-- `Iron-Oxidation/MtoA.hmm`
 - `Iron-Reduction/CymA.hmm`
 - `Unclassified-MetalFunction/ImoA.hmm`
 - `Iron-Reduction/DA_402.hmm`
@@ -25,6 +23,9 @@ Attribute Efesto contributors and retain the original sequence-source and
 literature references. Indicate modifications and preserve the applicable
 ShareAlike conditions. This grant does not replace third-party rights in the
 training inputs or extend to other imported HMMs.
+
+`Iron-Reduction/MtrA.hmm` and `Iron-Oxidation/MtoA.hmm` are unchanged FeGenie
+imports and retain the original provider's terms, recorded in `model_licenses.tsv`.
 
 Sequence sets, alignments and build/provenance records are available in
 `data/seeds/curated/` in the source repository. The NCBI and UniProt input

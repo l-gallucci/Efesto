@@ -690,7 +690,7 @@
   "PvdDIJL-VabF-VibF-EntF-DhbF-MbtB-PchE-AngR_2": {
     "sha256": "076e240c8aaec8105ff303ee85077ee80aea81acc62e3b8a29ec95a3b6b01cd1",
     "cutoff": "270.0",
-    "status": "deprecated_nseq_insufficient",
+    "status": "experimental",
     "category": "Siderophore-Synthesis",
     "gene_name": "VabF-family-siderophore-synthesis",
     "hmm_file": "Siderophore-Synthesis/PvdDIJL-VabF-VibF-EntF-DhbF-MbtB-PchE-AngR_2.hmm"
@@ -761,7 +761,7 @@
   },
   "Sid_AcsB_Achromobactin_siderophore_synthesis_Dickeya_chrysanthemi_AAL14564.1.txt-nr": {
     "sha256": "aede529d75ba36e10636e63a7c34227b230de3b44329f8fc076b8b17a284ec00",
-    "cutoff": "0.0",
+    "cutoff": "33.8",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "AcsB-family-siderophore-synthesis",
@@ -769,7 +769,7 @@
   },
   "Sid_AcsF_Achromobactin_siderophore_synthesis_Pseudomonas_syringae_EPF66771.1.txt-nr": {
     "sha256": "f9420b17b31e8022955cd9a400899fe848d4506ea4b6a247096ab015de7d6666",
-    "cutoff": "0.0",
+    "cutoff": "20.0",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "AcsF-family-siderophore-synthesis",
@@ -786,7 +786,7 @@
   "Sid_AsbD_Petrobactin_biosynthesis_Bacillus_anthracis_Q81RQ6_180623": {
     "sha256": "91bad1469935abacbd089e01d890c7322c7722e3eb355184e109a9fe65680600",
     "cutoff": "30.1",
-    "status": "deprecated_dedup_sequence_cluster",
+    "status": "deprecated_replaced_reference_coverage",
     "category": "Siderophore-Synthesis",
     "gene_name": "AsbD-family-siderophore-synthesis",
     "hmm_file": "Siderophore-Synthesis/Sid_AsbD_Petrobactin_biosynthesis_Bacillus_anthracis_Q81RQ6_180623.hmm"
@@ -809,7 +809,7 @@
   },
   "Sid_EntD_enterobactin_synthesis_Ecoli": {
     "sha256": "df4690fef049a08a9adc5113fac180d3b0d899293baf371e0582a91b6a78a1da",
-    "cutoff": "0.0",
+    "cutoff": "171.2",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "EntD-family-siderophore-synthesis",
@@ -833,15 +833,15 @@
   },
   "Sid_MbtC_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216898.1.txt-nr": {
     "sha256": "fe2cd2adbaea49e59d2cbbc1718ea0fe3e613bb216738782e3524ce78c2c690d",
-    "cutoff": "0.0",
-    "status": "deprecated_dedup_sequence_cluster",
+    "cutoff": "19.2",
+    "status": "deprecated_nonspecific_reference_hits",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtC-family-siderophore-synthesis",
     "hmm_file": "Siderophore-Synthesis/Sid_MbtC_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216898.1.txt-nr.hmm"
   },
   "Sid_MbtD_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216897.1.txt-nr": {
     "sha256": "4db18d3c89d0f444e04bc5dc154890aa79ce61d3cea02fd9c4cb341ef85ee6bf",
-    "cutoff": "0.0",
+    "cutoff": "34.8",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtD-family-siderophore-synthesis",
@@ -849,7 +849,7 @@
   },
   "Sid_MbtG_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216894.1.txt-nr": {
     "sha256": "efcaccdb6bb3f5f7aeb95074a6206fbc6bf9a60e7cda768032d2b99a8e767e9b",
-    "cutoff": "0.0",
+    "cutoff": "77.0",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtG-family-siderophore-synthesis",
@@ -857,7 +857,7 @@
   },
   "Sid_MbtH_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216893.1.txt-nr": {
     "sha256": "64fae035532407933d73252b41353e12062f9139256fc40d31b21d711a21f13a",
-    "cutoff": "0.0",
+    "cutoff": "35.1",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtH-family-siderophore-synthesis",
@@ -865,7 +865,7 @@
   },
   "Sid_MbtI_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NC_000962.3.txt-nr": {
     "sha256": "b67ed7b7f9649021aebed475b63f0304aedf0f8e69438bbc37d6892a2308e4d5",
-    "cutoff": "0.0",
+    "cutoff": "66.0",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtI-family-siderophore-synthesis",
@@ -873,7 +873,7 @@
   },
   "Sid_MbtJ_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_YP_177876.1.txt-nr": {
     "sha256": "df1ebe8a86fb12b7af21e88c5aae3763f1c76da19ebf58b8c3d7fb4936a30d24",
-    "cutoff": "0.0",
+    "cutoff": "256.9",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "MbtJ-family-siderophore-synthesis",
@@ -1009,7 +1009,7 @@
   },
   "Sid_RhbE_Rhizobactin_siderophore_biosynthesis_Rhizobium_meliloti_Q9Z3Q8.txt-nr": {
     "sha256": "f32bad86defaff2f2f5aa3448f9098981725cea770c986035b08477f06de4fa3",
-    "cutoff": "0.0",
+    "cutoff": "324.8",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "RhbE-family-siderophore-synthesis",
@@ -1025,7 +1025,7 @@
   },
   "Sid_VibD_Vibriobactin_siderophore_biosynthesis_Vibrio_cholerae_AAD48884.1.txt-nr": {
     "sha256": "9d10b54d0d8233dc23249796fd7720432781952e7469a042f5cc6260fd3b15a7",
-    "cutoff": "0.0",
+    "cutoff": "20.0",
     "status": "active",
     "category": "Siderophore-Synthesis",
     "gene_name": "VibD-family-siderophore-synthesis",
@@ -1066,7 +1066,7 @@
   "VabE_Vanchrobactin_biosynthesis-rep": {
     "sha256": "739511145c71ce5fa8004c372fbab4727daa44f391684651c0bcafaed59fc6d6",
     "cutoff": "10000.0",
-    "status": "deprecated_nseq_insufficient",
+    "status": "deprecated_unusable_source_cutoff",
     "category": "Siderophore-Synthesis",
     "gene_name": "VabE-family-siderophore-synthesis",
     "hmm_file": "Siderophore-Synthesis/VabE_Vanchrobactin_biosynthesis-rep.hmm"
@@ -1274,7 +1274,7 @@
   "FecE-PvuE-FhuC-CbrD-FepC-YusV-FpuD-FpuC-PiuA-PirA-FepA-RhtA": {
     "sha256": "89ee38d3b89f1bebcebf6ffa00db0095e7052857bd88427417cbe991a279a9a5",
     "cutoff": "200.1",
-    "status": "deprecated_dedup_sequence_cluster",
+    "status": "deprecated_replaced_reference_coverage",
     "category": "Siderophore-Transport",
     "gene_name": "PvuE-family-ATP-binding-protein",
     "hmm_file": "Siderophore-Transport/FecE-PvuE-FhuC-CbrD-FepC-YusV-FpuD-FpuC-PiuA-PirA-FepA-RhtA.hmm"
@@ -1298,9 +1298,9 @@
   "FpuC-FhuC-FpuD-YusV-CbrD-FepC-PvuE-FecE-HatC-ATPase": {
     "sha256": "d74542675de31c538266f1ec3a69158a11f31bd12123887286f14ddecce805d7",
     "cutoff": "269.5",
-    "status": "deprecated_dedup_sequence_cluster",
+    "status": "deprecated_replaced_reference_coverage",
     "category": "Siderophore-Transport",
-    "gene_name": "PvuE-family-permease",
+    "gene_name": "ABC-transporter-ATPase-family",
     "hmm_file": "Siderophore-Transport/FpuC-FhuC-FpuD-YusV-CbrD-FepC-PvuE-FecE-HatC-ATPase.hmm"
   },
   "FpuCD-YusV-CbrD-FepC-FepE-PvuE-ABC_transporters_ATPase": {
@@ -1330,10 +1330,10 @@
   "IroC-salmochelin_transport-rep": {
     "sha256": "4194558a665d9e5b889e58675934a795c871cf4f85ee76b642b5e1b2cce2f3dc",
     "cutoff": "454.0",
-    "status": "deprecated_nseq_insufficient",
+    "status": "active",
     "category": "Siderophore-Transport",
     "gene_name": "IroC-family-ATP-binding-protein",
-    "hmm_file": "Siderophore-Transport/IroC-salmochelin_transport-rep.hmm"
+    "hmm_file": "Siderophore-Export/IroC-salmochelin_transport-rep.hmm"
   },
   "K02014": {
     "sha256": "b0c548b4d818cdfe4af8d87422194092406009166ed2aeec06c43a9117441523",
@@ -1498,7 +1498,7 @@
   "LbtU-LbtB-legiobactin_receptor": {
     "sha256": "7f04feb40f3c6546dec1ef30ffef483e422a175bc41fb38678fe60da4200bcb0",
     "cutoff": "21.0",
-    "status": "deprecated_nseq_insufficient",
+    "status": "deprecated_replaced_reference_coverage",
     "category": "Siderophore-Transport",
     "gene_name": "LbtU-family-siderophore-receptor",
     "hmm_file": "Siderophore-Transport/LbtU-LbtB-legiobactin_receptor.hmm"
@@ -1737,7 +1737,7 @@
   },
   "Sid_ViuB_Vibriobactin_siderophore_transport_utilization_protein_Vibrio_cholerae_A5F660.txt-nr": {
     "sha256": "d351a6fcdb3049d0735649a359ee5ee6a0d869456c06aba94012c5206057465e",
-    "cutoff": "0.0",
+    "cutoff": "27.3",
     "status": "active",
     "category": "Siderophore-Transport",
     "gene_name": "ViuB-family-siderophore-utilization",
@@ -1886,5 +1886,29 @@
     "category": "Metallophore-Synthesis",
     "gene_name": "mbnC",
     "hmm_file": "Metallophore-Synthesis/mbnC_TIGR04160.hmm"
+  },
+  "Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623": {
+    "sha256": "032054d7d4a21e66ed467b0eb52603f8dd932b217e9d87511715d3df2cdd1f4f",
+    "cutoff": "18.3",
+    "status": "active",
+    "category": "Iron-Regulation",
+    "gene_name": "Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623",
+    "hmm_file": "Iron-Regulation/Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623.hmm"
+  },
+  "Sid_PvdS_regulator_Paeruginosa_PA2426_180620": {
+    "sha256": "08c62613bf66526b007bd5aee327bb20a57484f0677c4570e82f8fea1f28fa8a",
+    "cutoff": "18.7",
+    "status": "active",
+    "category": "Iron-Regulation",
+    "gene_name": "Sid_PvdS_regulator_Paeruginosa_PA2426_180620",
+    "hmm_file": "Iron-Regulation/Sid_PvdS_regulator_Paeruginosa_PA2426_180620.hmm"
+  },
+  "DHB_AMP_lig_TIGR02275.1": {
+    "sha256": "4ccf9b3ed5e8b3485cd5126478b404bc5956557ee2140da17e293bfe0a311e23",
+    "cutoff": "723.55",
+    "status": "active",
+    "category": "Siderophore-Synthesis",
+    "gene_name": "DHB-activating-aryl-carrier-protein-ligase-family",
+    "hmm_file": "Siderophore-Synthesis/DHB_AMP_lig_TIGR02275.1.hmm"
   }
 }

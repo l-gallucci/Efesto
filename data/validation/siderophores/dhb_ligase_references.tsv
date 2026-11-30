@@ -1,0 +1,6 @@
+accession	label	expected	sha256	source_url	scope
+CAJ45636.1	VabE-RV22	accepted	01ed8efb82b1429016ecf99896ab0174040e69c64fa27703a46fa77c1f34bb04	https://www.ncbi.nlm.nih.gov/protein/CAJ45636.1	Reference regression, not an independent classifier validation
+P10378	entE	accepted	3d014a81839e09a5933c282e6c81c453a7bde3d3852536c9e1337ba0228674d4	https://www.uniprot.org/uniprotkb/P10378	Reference regression, not an independent classifier validation
+P40871	dhbE	accepted	2cb07ff5065251478791db48c72e2e23a86338013c842d43b2d8596db2b5a0b5	https://www.uniprot.org/uniprotkb/P40871	Reference regression, not an independent classifier validation
+O07899	vibE	accepted	73f85b83b604387ee69978554f7fcd5a411bf9df315040d501f1f4348e968114	https://www.uniprot.org/uniprotkb/O07899	Reference regression, not an independent classifier validation
+Q9HWG3	pchD	below_source_ga	d5a6c519be761bcc024a3859d89faea94e311cf8862af2268173f0eaa786e7e1	https://www.uniprot.org/uniprotkb/Q9HWG3	Reference regression, not an independent classifier validation

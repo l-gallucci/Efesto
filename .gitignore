@@ -56,3 +56,6 @@ hmm_library/_staging/
 /AMankowskiBioArxiv2026.pdf
 /EFESTO_DEVELOPMENT_NOTES_LOCAL.md
 /benchmark/
+
+# Local category history
+/hmm_library/category_aliases.tsv

@@ -7,7 +7,7 @@ Isd-LmHde_Heme_oxygenase_Listeria_monocytogenes_pdb_4kia	Isd-family-heme-oxygena
 IsdG-heme-oxygenase_fam1-rep	IsdG-family-heme-oxygenase
 IsdG-heme-oxygenase_fam2-rep	IsdG-family-heme-oxygenase
 IsdG-heme-oxygenase_fam3-rep	IsdG-family-heme-oxygenase
-IsdI-heme-oxygenase-rep	IsdI-family-heme-oxygenase
+IsdI-heme-oxygenase-rep	IsdG-IsdI-family-heme-oxygenase
 MhuD_Heme_oxygenase_Mycobacterium_tuberculosis_pdb_4nl5	MhuD-family-heme-oxygenase
 PF01126-HmuO_Heme_oxygenase	HmuO-family-heme-oxygenase
 PF05171-HemS-PhuS-ChuS	HemS-family-heme-degradation
@@ -219,11 +219,11 @@ FecB-PvuB-vibrioferrin_transport	PvuB-family-substrate-binding-protein
 FecE-PvuE-FhuC-CbrD-FepC-YusV-FpuD-FpuC-PiuA-PirA-FepA-RhtA	PvuE-family-ATP-binding-protein
 FeuB-FhuB-PvuC-CbrB-PvuD-FeuC-CbrC	PvuC-family-permease
 FhuB-FeuB-CbrB-PvuC-iron_ABC_transporter_periplasmic	PvuC-family-permease
-FpuC-FhuC-FpuD-YusV-CbrD-FepC-PvuE-FecE-HatC-ATPase	PvuE-family-permease
+FpuC-FhuC-FpuD-YusV-CbrD-FepC-PvuE-FecE-HatC-ATPase	ABC-transporter-ATPase-family
 FpuCD-YusV-CbrD-FepC-FepE-PvuE-ABC_transporters_ATPase	PvuE-family-ATP-binding-protein
 FpuD-CbrD-FepC-FhuC-PvuDE-FecE-SstC-ViuC-Siderophore_ABC_transport	PvuD-family-ATP-binding-protein
 FpvK-sid_Pyoverdine_uptake-rep	FpvK-family-hypothetical
-IroC-salmochelin_transport-rep	IroC-family-ATP-binding-protein
+IroC-salmochelin_transport-rep	IroC-family-siderophore-export
 K02012	K02012
 K02014	Iron-complex-outer-membrane-receptor-substrate-unresolved
 K02016	Iron-complex-transport-substrate-binding-protein
@@ -300,9 +300,8 @@ PF01475-Iron_dependent_repressor-fur_family	PF01475-Iron_dependent_repressor-fur
 PF02742-Iron_dependent_repressor-dtxR_family_metal_binding_domain	PF02742-Iron_dependent_repressor-dtxR_family_metal_binding_domain
 PF04773_FecR	PF04773_FecR
 PF09012_sub-FeoC_like_transcriptional_regulator	PF09012_sub-FeoC_like_transcriptional_regulator
-Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620	Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620
-Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623	Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623
-Sid_PvdS_regulator_Paeruginosa_PA2426_180620	Sid_PvdS_regulator_Paeruginosa_PA2426_180620
+Sid_PchR_pyochelin_regulator_Pseudomonas_aeruginosa_PA4227_180623	PchR-family-pyochelin-regulator
+Sid_PvdS_regulator_Paeruginosa_PA2426_180620	PvdS-family-ECF-sigma-factor
 Sid_YqjI_regulator_for_YqjH_P64588_Escherichia_coli_180606	Sid_YqjI_regulator_for_YqjH_P64588_Escherichia_coli_180606
 Cyc1	Cyc1
 Cyc2_repCluster1	Cyc2_repCluster1
@@ -654,3 +653,4 @@ tupC_NF041774	tupC
 mbnA_TIGR04071	mbnA-domain
 mbnB_TIGR04159	mbnB
 mbnC_TIGR04160	mbnC
+DHB_AMP_lig_TIGR02275.1	DHB-activating-aryl-carrier-protein-ligase-family

@@ -3,6 +3,8 @@
 This directory contains FASTA sequences, alignments and source records for
 MtrA, MtoA, CymA, ImoA, DA_402 and CbcL. Model status and search cutoffs are
 listed in the [registry](../../../hmm_library/hmm_registry.tsv).
+The MtrA/MtoA inputs document earlier Efesto rebuilds, not the operational
+profiles: the library uses the original FeGenie MtrA/MtoA HMMs at 140 bits.
 
 ## Files
 
@@ -43,11 +45,13 @@ textual metadata. A new model or alignment requires its own threshold evaluation
 
 ## Operating thresholds
 
-The cutoffs for these six profiles are Efesto-selected full-sequence
-operating thresholds. They are stored in `hmm_registry.tsv` and
+The cutoffs for the current Efesto-built profiles (CymA, ImoA, DA_402 and
+CbcL) are Efesto-selected full-sequence operating thresholds. They are stored in `hmm_registry.tsv` and
 `HMM-bitcutoffs.txt`, rather than inherited GA values from an external model.
 `hmmbuild` constructs the profile; it does not select these biological acceptance
 thresholds. Regenerating an existing HMM does not recalibrate its cutoff.
+The MtrA/MtoA rows in the registry refer to imported FeGenie profiles and
+source cutoffs, not to the earlier rebuilds described by these input files.
 
 ## Training-set composition and scope
 
@@ -82,7 +86,9 @@ rebuilding and threshold assessment.
 
 ## Source terms
 
-The six explicitly listed Efesto model contributions use CC BY-SA 4.0; see
+The current Efesto-built HMM contributions explicitly listed in the license
+scope use CC BY-SA 4.0; this grant does not cover the imported FeGenie
+MtrA/MtoA HMMs. See
 [HMM license scope](../../../hmm_library/LICENSES.md). Input sequence records
 retain their NCBI/UniProt conditions and attributions. Preserve source accessions,
 links and attribution metadata when reusing them.

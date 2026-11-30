@@ -82,6 +82,7 @@ python scripts/curate_hmm_library.py \\
 
 import argparse
 import csv
+import hashlib
 import os
 import re
 import shutil
@@ -110,8 +111,21 @@ def _apply_category_curations(models):
     retained = []
     for model in models:
         decision = _CATEGORY_CURATIONS.get(model["stem"])
-        if decision and decision["status_override"] == "removed_out_of_scope":
+        if decision and decision["status_override"] in {
+            "removed_out_of_scope", "removed_misassigned_duplicate"
+        }:
             continue
+        if decision and decision.get("required_hmm_sha256"):
+            stem = model["stem"]
+            path = Path(model["hmm_file"])
+            if (model.get("source") != decision["required_source"]
+                    or hashlib.sha256(path.read_bytes()).hexdigest()
+                    != decision["required_hmm_sha256"]
+                    or float(model.get("cutoff", 0))
+                    != float(decision["required_cutoff"])):
+                raise ValueError(
+                    f"{stem}: expected the maintained source profile and cutoff; "
+                    "a different build must use a separate identifier")
         model["category_original"] = model.get("category_original") or model["category"]
         model["category"] = canonical_category(model["category"])
         if decision:
@@ -463,6 +477,25 @@ def load_cutoff_tsv(tsv_path):
     return cutoffs
 
 
+def _cutoff_name_alias(name):
+    """Remove known source export suffixes, preserving accession versions."""
+    for suffix in (".hmm.tblout", ".tblout", ".txt-nr"):
+        if name.endswith(suffix):
+            return name[:-len(suffix)]
+    return name
+
+
+def _lookup_source_cutoff(stem, cutoffs):
+    if stem in cutoffs:
+        return cutoffs[stem]
+    alias = _cutoff_name_alias(stem)
+    values = {value for key, value in cutoffs.items()
+              if _cutoff_name_alias(key) == alias}
+    if len(values) > 1:
+        raise ValueError(f"Conflicting source cutoff aliases for {stem}")
+    return next(iter(values)) if values else None
+
+
 def apply_cutoffs(models, fegenie_cutoffs, extra_cutoffs=None):
     """
     Apply bitscore cutoffs to every model.
@@ -473,7 +506,7 @@ def apply_cutoffs(models, fegenie_cutoffs, extra_cutoffs=None):
                           names since they are already listed there)
       3. GA embedded in the HMM header
       4. TC embedded in the HMM header
-      5. 0.0  (fallback — rely on E-value < 0.1 only)
+      5. 0.0  (runtime uses its generic bitscore floor and E-value gate)
 
     fegenie_cutoffs is always passed; extra_cutoffs may be empty/None.
     """
@@ -485,12 +518,14 @@ def apply_cutoffs(models, fegenie_cutoffs, extra_cutoffs=None):
 
     for m in models:
         stem = m["stem"]
-        if stem in extra_cutoffs:
-            m["cutoff"] = extra_cutoffs[stem]
+        extra = _lookup_source_cutoff(stem, extra_cutoffs)
+        source = _lookup_source_cutoff(stem, fegenie_cutoffs) if extra is None else None
+        if extra is not None:
+            m["cutoff"] = extra
             m["cutoff_source"] = "extra_tsv"
             stats["extra"] += 1
-        elif stem in fegenie_cutoffs:
-            m["cutoff"] = fegenie_cutoffs[stem]
+        elif source is not None:
+            m["cutoff"] = source
             m["cutoff_source"] = "fegenie_bitcutoffs"
             stats["fegenie_txt"] += 1
         elif m.get("ga_seq") and float(m["ga_seq"]) > 0:
@@ -1017,7 +1052,7 @@ def _synchronize_library_tables(out_dir, accepted, written):
     roots = list(dict.fromkeys(root.resolve() for root in roots))
     by_stem = {row["stem"]: row for row in written}
     # Global assignment rules include exclusions for profiles not written here.
-    for filename in ("category_curation.tsv", "category_aliases.tsv"):
+    for filename in ("category_curation.tsv",):
         source = next((root / filename for root in roots if (root / filename).is_file()), None)
         target = out_dir / filename
         if source is not None and source.resolve() != target.resolve():

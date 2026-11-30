@@ -88,7 +88,10 @@ def test_library_paths_curations_and_exclusions_are_consistent():
         assert stem not in by_stem
         assert not list(library.glob("*/" + stem + ".hmm"))
     assert by_stem["NF040982"]["status"] == "deprecated_out_of_scope"
-    assert by_stem["Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620"]["status"] == "deprecated_misassigned_duplicate"
+    removed = "Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620"
+    assert removed not in by_stem
+    assert not list(library.glob("*/" + removed + ".hmm"))
+    assert by_stem["IsdG-heme-oxygenase_fam2-rep"]["status"] == "active"
     assert by_stem["Sid_FpvH_iron_release_PA2404_Paeruginosa_PAO1_180602"]["status"] == "active"
     assert by_stem["NF040984"]["status"].startswith("deprecated")
     assert by_stem["As_lyase_1"]["category_review_status"] == "requires_review"
@@ -153,3 +156,22 @@ def test_removed_carbon_profiles_cannot_be_reimported_even_from_reviewed_report(
     with (tmp_path / "out/hmm_registry.tsv").open() as handle:
         assert list(csv.DictReader(handle, delimiter="\t")) == []
     assert not list((tmp_path / "out").glob("*/*.hmm"))
+
+
+def test_mislabeled_fpvi_copy_cannot_return_and_fpvh_is_preserved(tmp_path):
+    importer = load_script("curate_hmm_library")
+    removed = "Sid_FpvI_regulator_PA2387_Paeruginosa_PAO1_180620"
+    retained = "Sid_FpvH_iron_release_PA2404_Paeruginosa_PAO1_180602"
+    source = tmp_path / "source.hmm"
+    original = b"HMMER3/f\nNAME FpvH\nNSEQ 25\n//\n"
+    source.write_bytes(original)
+    models = [dict(stem=stem, category=category, name=stem, acc="", nseq=25,
+                   cutoff=50, source="fegenie", hmm_file=str(source))
+              for stem, category in ((removed, "Iron-Regulation"),
+                                     (retained, "Siderophore-Utilization"))]
+    importer.write_library(tmp_path / "out", models, [])
+    with (tmp_path / "out/hmm_registry.tsv").open() as handle:
+        rows = list(csv.DictReader(handle, delimiter="\t"))
+    assert [row["stem"] for row in rows] == [retained]
+    assert (tmp_path / "out" / rows[0]["hmm_file"]).read_bytes() == original
+    assert not list((tmp_path / "out").glob("*/" + removed + ".hmm"))

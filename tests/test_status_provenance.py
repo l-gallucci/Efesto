@@ -2,6 +2,7 @@
 # Copyright (c) 2026 Efesto contributors.
 """Model status and provenance survive result export and library reconstruction."""
 import csv
+import hashlib
 import importlib.util
 import json
 import os
@@ -44,6 +45,45 @@ def candidate(status):
                 cluster_id=0,contig_len=10000,heme_motifs=0,retention_mode='context_filter')
 
 
+@pytest.mark.parametrize('stem,nseq,digest', [
+    ('MtrA', '9', '7b17196fa1307e6b59e8ae64399f382b46f67a6d6b334d5d2958c6be47cc22d9'),
+    ('MtoA', '10', '6647f4a13b2232f68595e4cc872fdd929961afd9c5490664e0c188c3a418967a'),
+])
+def test_original_redox_profiles_survive_library_reconstruction(tmp_path, stem, nseq, digest):
+    original = model(stem)
+    assert original['source'] == 'fegenie'
+    assert original['nseq'] == nseq
+    assert float(original['cutoff']) == 140
+    assert hashlib.sha256(Path(original['hmm_file']).read_bytes()).hexdigest() == digest
+    out = tmp_path / 'library'
+    m = importer()
+    m.write_library(out, [original], [])
+    result = read_table(out / 'hmm_registry.tsv')[0]
+    assert result['source'] == 'fegenie'
+    assert float(result['cutoff']) == 140
+    assert (out / result['hmm_file']).read_bytes() == Path(original['hmm_file']).read_bytes()
+    notice = read_table(out / 'model_licenses.tsv')[0]
+    assert notice['source'] == 'fegenie'
+    assert notice['license_status'] != 'efesto_declared'
+
+
+@pytest.mark.parametrize('stem', ['MtrA', 'MtoA'])
+@pytest.mark.parametrize('change', ['source', 'cutoff', 'profile'])
+def test_stale_redox_rebuild_cannot_overwrite_maintained_source(tmp_path, stem, change):
+    incoming = model(stem)
+    if change == 'source':
+        incoming['source'] = 'curated'
+    elif change == 'cutoff':
+        incoming['cutoff'] = '580'
+    else:
+        rebuilt = tmp_path / (stem + '.hmm')
+        rebuilt.write_bytes(Path(incoming['hmm_file']).read_bytes() + b'\n')
+        incoming['hmm_file'] = str(rebuilt)
+    with pytest.raises(ValueError, match='maintained source profile and cutoff'):
+        importer().write_library(tmp_path / 'out', [incoming], [])
+    assert not (tmp_path / 'out/hmm_registry.tsv').exists()
+
+
 @pytest.mark.parametrize('status',['active','experimental',None,''])
 def test_long_format_exports_status_and_does_not_invent_it(tmp_path,status):
     row=candidate(status);out=tmp_path/'hits.tsv';write_long_format(out,[row])
@@ -64,7 +104,8 @@ def test_status_survives_spooling_and_rescue(tmp_path,retention):
 
 def test_writer_preserves_complete_registry_metadata_and_auxiliary_tables(tmp_path):
     m=importer();pf=next(s for s in REG if s.startswith('PF06276-'))
-    stems=['CbcL',pf,'IroC-salmochelin_transport-rep','rusticyanin_TIGR03095']
+    mbtc='Sid_MbtC_Mycobactin_biosynthesis_Mycobacterium_tuberculosis_NP_216898.1.txt-nr'
+    stems=['CbcL',pf,'IroC-salmochelin_transport-rep','rusticyanin_TIGR03095',mbtc]
     models=[model(s) for s in stems]
     models[0]['future_provenance']='kept verbatim'
     out=tmp_path/'library';m.write_library(out,models,[])
@@ -74,10 +115,12 @@ def test_writer_preserves_complete_registry_metadata_and_auxiliary_tables(tmp_pa
         for field,value in original.items():
             if field!='hmm_file':assert result[field]==value,(field,original['stem'])
         assert (out/result['hmm_file']).read_bytes()==Path(original['hmm_file']).read_bytes()
-    assert written['IroC-salmochelin_transport-rep']['status'].startswith('deprecated')
+    assert written['IroC-salmochelin_transport-rep']['status']=='active'
+    assert written['IroC-salmochelin_transport-rep']['category']=='Siderophore-Export'
+    assert written[mbtc]['status'].startswith('deprecated')
     assert written[pf]['status']=='experimental'
     scope=read_table(out/'siderophore_metadata.tsv')
-    assert {r['stem'] for r in scope}=={pf,'IroC-salmochelin_transport-rep'}
+    assert {r['stem'] for r in scope}=={pf,'IroC-salmochelin_transport-rep',mbtc}
     for r in scope:assert r['status']==written[r['stem']]['status']
     mapping=read_table(out/'siderophore_reclassification.tsv')
     assert {r['stem'] for r in mapping}=={r['stem'] for r in scope}
@@ -85,9 +128,10 @@ def test_writer_preserves_complete_registry_metadata_and_auxiliary_tables(tmp_pa
         assert r['category_current']==written[r['stem']]['category']
         assert r['status_current']==written[r['stem']]['status']
     assert {r['stem'] for r in read_table(out/'model_licenses.tsv')}==set(stems)
-    assert (out/'category_curation.tsv').exists() and (out/'category_aliases.tsv').exists()
+    assert (out/'category_curation.tsv').exists()
+    assert not (out/'category_aliases.tsv').exists()
     counts=read_table(out/'category_catalog.tsv')
-    assert sum(int(r['total']) for r in counts)==4
+    assert sum(int(r['total']) for r in counts)==len(stems)
     assert sum(int(r['experimental']) for r in counts)==1
     assert sum(int(r['deprecated']) for r in counts)==1
     # The registry-aware loader must preserve source, original date and exclusions.

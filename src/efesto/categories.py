@@ -122,6 +122,7 @@ CANONICAL_CATEGORIES = frozenset(['Metallophore-Synthesis',
 # Preserve the established neighborhood membership when functional labels change.
 # Keys are stable bundled model identifiers; custom categories are not remapped.
 _CONTEXT_CATEGORY_OVERRIDES = {
+    'IroC-salmochelin_transport-rep': ('Siderophore-Export', 'Siderophore-Transport'),
     'Sid_IroB_Shigella_dysenteriae_AAR13266.1_180606': ('Siderophore-Synthesis', 'Siderophore-Transport'),
     'Sid_BesA_Bacillibactin_hydrolyze_Bsubtilis_YP_003867459.1_180603': ('Siderophore-Utilization', 'Siderophore-Synthesis'),
     'IroD-VabH-enterochelin_esterase-rep': ('Siderophore-Utilization', 'Siderophore-Synthesis'),

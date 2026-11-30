@@ -239,13 +239,9 @@ def main():
     cross_validate(hmm["MtrA"], hmm["MtoA"], faa["MtrA"], faa["MtoA"])
 
     print(f"\n[INFO] Staging HMMs in {out_dir}/")
-    print("[INFO] Review cross-validation scores above before deploying.")
-    print("[INFO] To deploy:")
-    print(f"       cp {out_dir}/MtrA.hmm hmm_library/Iron-Reduction/MtrA.hmm")
-    print(f"       cp {out_dir}/MtoA.hmm hmm_library/Iron-Oxidation/MtoA.hmm")
-    print("[INFO] Then update hmm_registry.tsv: nseq, cutoff, source='curated'")
-    print("[INFO] Suggested commit message:")
-    print("       Rebuild MtrA/MtoA subfamily HMMs: curated seeds, cross-validated")
+    print("[INFO] These scores reuse the build inputs; they are not held-out validation.")
+    print("[INFO] The maintained library uses the original FeGenie profiles at 140 bits.")
+    print("[INFO] Keep candidate rebuilds separate until independent evaluation is complete.")
 
 
 if __name__ == "__main__":
