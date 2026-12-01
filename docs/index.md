@@ -15,6 +15,7 @@ optional eggNOG annotations, operon predictions and BGC context separately.
 2. [Choose a workflow](workflows.md) for assemblies, existing proteins or a gene catalog.
 3. Read the [pipeline overview](pipeline.md) and [output reference](output_formats.md).
 4. Check [interpretation and limitations](interpretation.md) before making biological claims.
+5. See [Benchmarks](benchmarks.md) for runtime and memory comparisons.
 
 ## HMM library
 
@@ -32,15 +33,6 @@ Efesto-specific changes; see [pipeline](pipeline.md) and [references](references
 Registered `active` and `experimental` profiles are enabled in ordinary runs;
 deprecated profiles are skipped. See the [current catalog](hmm_library.md) for
 model-specific scope and limitations.
-
-## Benchmarks
-
-A matched-library benchmark (**3–4 November 2026, before v1.0.0**) measured
-**38.0 s / 562.8 MiB** sampled peak RSS for Efesto and **182.7 s / 886.4 MiB**
-for FeGenie using the same proteins and 191 original FeGenie HMMs. The paired
-HMMER tables contained identical hit rows. Each program was measured once,
-including FeGenie's built-in BLAST searches and waits. See [benchmark methods
-and results](benchmarks.md#performance-comparisons).
 
 ## Quick start
 

@@ -11,7 +11,7 @@ optional eggNOG annotations, operon predictions and BGC context separately.
 
 **[Documentation](https://l-gallucci.github.io/Efesto/)** ·
 [Installation](docs/installation.md) · [Workflows](docs/workflows.md) ·
-[Outputs](docs/output_formats.md) · [HMM library](docs/hmm_library.md)
+[Outputs](docs/output_formats.md) · [HMM library](docs/hmm_library.md) · [Benchmarks](docs/benchmarks.md)
 
 ## Install
 
@@ -105,16 +105,6 @@ with Efesto-specific changes. Model and code provenance are documented in the
 Combining sources does not by itself establish higher annotation accuracy.
 See [pipeline](docs/pipeline.md) and [performance](docs/performance.md) for filtering
 and resource use.
-
-## Benchmarks
-
-A matched-library benchmark (**3–4 November 2026, before v1.0.0**) used
-37,633 proteins and 191 original FeGenie HMMs. Efesto took **38.0 s / 562.8 MiB**
-sampled peak RSS, versus **182.7 s / 886.4 MiB** for FeGenie; all 1,910 paired
-HMMER tables contained identical hit rows. Each program was measured once,
-including FeGenie's built-in BLAST searches and waits. These results characterize
-runtime and memory for the tested configurations. See [benchmark methods and
-results](docs/benchmarks.md#performance-comparisons).
 
 ## Cite and license
 

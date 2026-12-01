@@ -2,15 +2,20 @@
 
 ## Performance comparisons
 
-The **matched-library control** uses identical proteins and original FeGenie
-HMMs. The **full-library comparison** uses each program's enabled library, with
-different functional scope. Both comparisons measure runtime and memory, not
-annotation accuracy.
+The benchmarks compare runtime, memory use and HMM search results on ten
+reference genomes. One comparison uses the same FeGenie HMMs in both programs;
+a second uses each program's full library. A separate test measures the effect
+of Efesto's search-concurrency limit.
 
-**Benchmark configuration: 3–4 November 2026, before v1.0.0.** Results apply
-to the software revisions and library configurations described below.
-The [benchmark data](data/comparison_20261104.json) provide measurements, input
-checksums and software identifiers.
+| Configuration | Details |
+|---|---|
+| Measurement dates | 3–4 November 2026 |
+| Software | Versions before Efesto v1.0.0; source identifiers are recorded with the results |
+| Input | 37,633 proteins from 10 reference genomes |
+| Data | [Measurements, checksums and software versions](data/comparison_20261104.json) |
+
+Runtime and memory results apply to these configurations. They do not measure
+annotation accuracy.
 
 ## Matched-library benchmark
 
